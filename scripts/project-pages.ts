@@ -66,9 +66,41 @@ function why(d: any): string | null {
   return null;
 }
 
+/**
+ * Jobs closed out in the French Roofing App (app.frenchroofing.com) live in the Notion "Job Close-outs" database, not
+ * in operations/hcp-data/closeouts/. Pull the ones archived there (Status Done, not baselined) so they become
+ * candidates too: write their close-out file (close-out.ts --job, read-only) and the staff's job story.
+ * Reads Notion through the Composio CLI (French Roofing account). No customer details are stored in Notion.
+ */
+const APP_DB = "41da644c-bd9a-816c-b259-f782d05e4c4d";
+function fromApp(led: Ledger) {
+  let raw = "";
+  try {
+    raw = execFileSync("composio", ["proxy", `https://api.notion.com/v1/databases/${APP_DB}/query`, "-X", "POST", "-t", "notion",
+      "--account", "notion_koala-benab", "-H", "Notion-Version: 2022-06-28", "-H", "Content-Type: application/json",
+      "-d", JSON.stringify({ filter: { property: "Archived", date: { is_not_empty: true } }, page_size: 100 })],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e: any) { console.log(`  app close-outs: Notion read failed (${String(e.message).split("\n")[0]}); skipped this week`); return; }
+  const body = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+  const rows = (body.data ?? body).results ?? [];
+  const txt = (p: any) => (p?.rich_text ?? p?.title ?? []).map((x: any) => x.plain_text).join("");
+  let pulled = 0;
+  for (const r of rows) {
+    const j = txt(r.properties["Job number"]);
+    if (!/^\d+$/.test(j) || led[j] || existsSync(join(CLOSEOUTS, `${j}.json`))) continue;
+    try { refresh(j); } catch (e: any) { console.log(`  app #${j}: close-out pull failed (${String(e.message).split("\n")[0]})`); continue; }
+    const story = txt(r.properties["Job story"]).trim();
+    if (story) { mkdirSync(join(WORK, j), { recursive: true }); writeFileSync(join(WORK, j, "story.txt"), story + "\n"); }
+    pulled++;
+  }
+  if (pulled) console.log(`  app close-outs: ${pulled} new job(s) from the French Roofing App`);
+}
+
 async function plan() {
   const max = Number(arg("--max") || 4);
   const led = ledger();
+  mkdirSync(WORK, { recursive: true });
+  fromApp(led);
   const jobs = readdirSync(CLOSEOUTS).filter((f) => /^\d+\.json$/.test(f)).map((f) => f.replace(".json", ""));
   const fresh = jobs
     .filter((j) => !led[j])
@@ -115,6 +147,7 @@ async function plan() {
       jobType: d.jobType, suggestedService: d.jobType === "Replacement" ? "roof-replacement" : d.jobType === "Maintenance" ? "maintenance" : "roof-repair",
       product: d.approvedOption || null, mainItem: d.mainItem, lineItems: d.lineItems, crewSize: (d.crew || []).length || null,
       photos: files, note: "Facts come from this job record and what is visible in the photos. Nothing else: no causes, history, prices, timelines or stats that aren't here.",
+      ...(existsSync(join(dir, "story.txt")) ? { staffStory: readFileSync(join(dir, "story.txt"), "utf8").trim(), staffStoryNote: "Written by French Roofing staff at close-out (French Roofing App). Use its facts; leave out any names, street or house number." } : {}),
     });
     led[j] = { at: today(), status: "planned" };
     planned++;
