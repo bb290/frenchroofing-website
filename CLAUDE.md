@@ -16,7 +16,7 @@ French Roofing runs from the Notion page **French Roofing HQ**. Read **"Claude: 
 
 **Connect through Composio, French Roofing account only:** `composio proxy https://api.notion.com/v1/... -t notion --account notion_koala-benab` (no alias yet). Before any write, check `users/me` returns `workspace_name: "French Roofing"`. Set stdin to /dev/null when scripting.
 
-**Rules:** one Current Project at a time (now: **Brand Ambassador**; up next: Housecall Pro SOPs v1, parked in the Idea Bank with its planned tasks); everything else in the Idea Bank. Owners: Sean, Brittany, Claudette. No CRM here: Housecall Pro holds customer details, and no customer names, phones, emails, or addresses go in Notion. No passwords or tokens. SOP edits keep Sean's steps exactly.
+**Rules:** one Current Project at a time (now: **Brand Ambassador**; up next: Housecall Pro SOPs v1, parked in the Idea Bank with its planned tasks); everything else in the Idea Bank. Owners: Sean, Brittany, Claudette. No CRM here: Housecall Pro holds customer details, and no customer names, phones, or emails go in Notion. Addresses stay out too, except job close-out records, which are keyed by job address (Brittany, 2026-11-19: "Use address"). No passwords or tokens. SOP edits keep Sean's steps exactly.
 
 | Notion object | id |
 |---|---|

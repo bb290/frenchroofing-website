@@ -69,9 +69,9 @@ Default CTA for outbound copy: **"Schedule a FREE Roof Assessment with French Ro
 - **That includes Google Business Profile POSTS (operator, 2026-09-17).** The GBP profile listing keeps the phone for NAP; GBP posts scheduled through Metricool do not carry it. CTA is the website (FREE roof assessment / Instant Roof Quote at frenchroofing.com).
 - **No "family-owned" line in social captions (operator, 2026-09-17).** Reads corny. BRAND.md still lists it as a proof point for other surfaces; on social, leave it out. One exception kept on purpose: the Dec 18 crew bowling post's LinkedIn caption (Brittany, 2026-11-12; recorded as `lint_exceptions` in that post's schedule.json, so the dashboard shows it as a note, not a FAIL).
 
-### No to-dos for Sean (Brittany, 2026-11-14)
+### To-dos for Sean only when Brittany says so (Brittany, 2026-11-14; updated 2026-11-19)
 
-Never assign Sean a to-do, ask him to do a task, or write "Sean can do X" in a to-do, dashboard item, report or plan. Brittany does it. Anything that needs action goes to Brittany (on the Unbound Dashboard); if it truly needs something only Sean has, it's framed as Brittany's task ("get X from Sean"), never as Sean's. One exception kept on purpose: "Claim French Roofing in ChatGPT" in Project Tasks, Owner Sean (Brittany, 2026-11-18: "Add to Sean's to do list"; one-time, the rule stands). Leave that row alone.
+Default: don't assign Sean a to-do, ask him to do a task, or write "Sean can do X" in a to-do, dashboard item, report or plan. Anything that needs action goes to Brittany (on the Unbound Dashboard); if it needs something only Sean has, frame it as Brittany's task ("get X from Sean"). **Exception: assign it to Sean when Brittany explicitly says to** ("Assign things to Sean when I explicitly say to otherwise default to not", 2026-11-19). Example: "Claim French Roofing in ChatGPT" in Project Tasks, Owner Sean (2026-11-18). The close-out app design gives Jocelyn and Sean steps because Brittany designed it that way.
 
 ### Approval gates
 
