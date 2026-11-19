@@ -71,7 +71,7 @@ Default CTA for outbound copy: **"Schedule a FREE Roof Assessment with French Ro
 
 ### No to-dos for Sean (Brittany, 2026-11-14)
 
-Never assign Sean a to-do, ask him to do a task, or write "Sean can do X" in a to-do, dashboard item, report or plan. Brittany does it. Anything that needs action goes to Brittany (on the Unbound Dashboard); if it truly needs something only Sean has, it's framed as Brittany's task ("get X from Sean"), never as Sean's.
+Never assign Sean a to-do, ask him to do a task, or write "Sean can do X" in a to-do, dashboard item, report or plan. Brittany does it. Anything that needs action goes to Brittany (on the Unbound Dashboard); if it truly needs something only Sean has, it's framed as Brittany's task ("get X from Sean"), never as Sean's. One exception kept on purpose: "Claim French Roofing in ChatGPT" in Project Tasks, Owner Sean (Brittany, 2026-11-18: "Add to Sean's to do list"; one-time, the rule stands). Leave that row alone.
 
 ### Approval gates
 
