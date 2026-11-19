@@ -87,5 +87,5 @@ __pycache__/
 # Impeccable design tool binary (19 MB; its launcher re-downloads it)
 /.claude/skills/impeccable/scripts/bin/
 
-# Close-out app (own repo: bb290/fr-closeout-app)
-/closeout-app/
+# French Roofing App (own repo: bb290/french-roofing-app)
+/french-roofing-app/
