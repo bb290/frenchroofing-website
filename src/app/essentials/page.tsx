@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import HeroReview from "@/components/reviews/HeroReview";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import CTABanner from "@/components/CTABanner";
 import RelatedGuides from "@/components/RelatedGuides";
 import FAQSection from "@/components/FAQSection";
 import { COMPANY } from "@/lib/constants";
-import { BONUS_TIP, ESSENTIAL_QUESTIONS } from "@/lib/essentials";
+import { BONUS_TIP, ESSENTIAL_QUESTIONS, type EssentialLink } from "@/lib/essentials";
+import { REVIEW_META } from "@/lib/reviews";
 
 export const metadata: Metadata = {
   title: `10 Essential Questions to Ask Your Roofing Contractor`,
@@ -16,6 +18,34 @@ export const metadata: Metadata = {
 
 const questions = ESSENTIAL_QUESTIONS;
 const bonusTip = BONUS_TIP;
+
+/** Fills `{reviews}` with the live Google rating and count. */
+const fill = (t: string) => t.replace("{reviews}", `${REVIEW_META.count} Google reviews (${REVIEW_META.rating} stars)`);
+
+/** The two boxes under each question: general advice, then French Roofing's own answer (Brittany, 2026-12-03). */
+function AnswerPair({ answer, ours, links, label = "What to listen for" }: { answer: string; ours: string; links: EssentialLink[]; label?: string }) {
+  return (
+    <div className="mt-5 grid gap-4 lg:grid-cols-2">
+      <div className="rounded-lg bg-gray-50 border border-gray-200 p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">{label}</p>
+        <p className="text-gray-600 leading-relaxed">{answer}</p>
+      </div>
+      <div className="rounded-lg bg-[#092e5e] p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#ffbd59] mb-2">French Roofing&apos;s answer</p>
+        <p className="text-white/90 leading-relaxed">{fill(ours)}</p>
+        {links.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="font-semibold text-[#ffbd59] underline underline-offset-4 hover:text-white">
+                {l.label} &rarr;
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const essentialsFAQs = [
   {
@@ -123,6 +153,8 @@ export default function EssentialsPage() {
             your project. We put this guide together because we believe informed
             homeowners make better decisions. Whether you hire French Roofing or
             someone else, these questions will help you hire with confidence.
+            Under each one you&apos;ll find what a good answer sounds like, and
+            how we answer it ourselves.
           </p>
         </div>
       </section>
@@ -135,35 +167,29 @@ export default function EssentialsPage() {
               key={q.number}
               className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8"
             >
-              <div className="flex items-start gap-5">
+              <div className="flex items-center gap-5">
                 <div className="flex-shrink-0 h-12 w-12 rounded-full bg-[#c04520] text-white flex items-center justify-center text-xl font-bold">
                   {q.number}
                 </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#092e5e] mb-3">
-                    &ldquo;{q.question}&rdquo;
-                  </h2>
-                  <p className="text-gray-600 leading-relaxed max-w-[37rem]">{q.answer}</p>
-                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#092e5e]">
+                  &ldquo;{q.question}&rdquo;
+                </h2>
               </div>
+              <AnswerPair answer={q.answer} ours={q.ours} links={q.oursLinks} />
             </div>
           ))}
 
           {/* Bonus tip */}
           <div className="bg-[#ffbd59]/10 border-2 border-[#ffbd59]/30 rounded-xl p-6 sm:p-8">
-            <div className="flex items-start gap-5">
+            <div className="flex items-center gap-5">
               <div className="flex-shrink-0 h-12 w-12 rounded-full bg-[#ffbd59] text-[#092e5e] flex items-center justify-center text-lg font-bold">
                 +
               </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#092e5e] mb-1">
-                  Bonus: &ldquo;{bonusTip.question}&rdquo;
-                </h2>
-                <p className="text-gray-600 leading-relaxed max-w-[37rem]">
-                  {bonusTip.answer}
-                </p>
-              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#092e5e]">
+                Bonus: &ldquo;{bonusTip.question}&rdquo;
+              </h2>
             </div>
+            <AnswerPair answer={bonusTip.answer} ours={bonusTip.ours} links={bonusTip.oursLinks} />
           </div>
         </div>
       </section>
