@@ -110,7 +110,7 @@ async function fromEstimate(job: Rec) {
   let estimate: Rec = {};
   let options: Rec[] = [];
   if (optionIds.size > 0 && job.customer?.id) {
-    for await (const e of hcpList<Rec>("/estimates", "estimates", { customer_id: str(job.customer.id) }, 3)) {
+    for await (const e of hcpList<Rec>("/estimates", "estimates", { customer_id: str(job.customer.id), expand: ["attachments"] }, 3)) {
       const hits = ((e.options ?? []) as Rec[]).filter((o) => optionIds.has(str(o.id)));
       if (hits.length > 0) {
         estimate = e;
@@ -121,7 +121,9 @@ async function fromEstimate(job: Rec) {
   }
   const approved = options.map((o) => str(o.name).trim()).filter(Boolean);
   const leadSource = nameOf(job.lead_source) || (nameOf(estimate.lead_source) && `${nameOf(estimate.lead_source)} (from estimate)`) || "Unknown";
-  return { leadSource, approved, estimateNumber: str(estimate.estimate_number) };
+  // Photos often live on the estimate, not the job (job #217, 2026-12-03: 0 on the job, 9 on estimate #337).
+  const estimatePhotos = [...((estimate.attachments ?? []) as Rec[]), ...((estimate.options ?? []) as Rec[]).flatMap((o) => (o.attachments ?? []) as Rec[])];
+  return { leadSource, approved, estimateNumber: str(estimate.estimate_number), estimatePhotos };
 }
 
 async function details(job: Rec) {
@@ -211,9 +213,11 @@ async function record(full: Rec) {
     invoiceStatuses: d.statuses,
     leadSource: est.leadSource,
     crew: ((full.assigned_employees ?? []) as Rec[]).map((e) => `${str(e.first_name)} ${str(e.last_name)}`.trim()),
-    photos: ((full.attachments ?? []) as Rec[])
-      .filter((p) => MEDIA.test(str(p.file_name)) || /^(image|video)\//.test(str(p.file_type)))
-      .map((p) => ({ id: str(p.id), fileName: str(p.file_name), url: str(p.url), type: str(p.file_type) })),
+    // Job photos first, then the estimate's (each attachment once).
+    photos: [...((full.attachments ?? []) as Rec[]).map((p) => ({ p, from: "job" })), ...est.estimatePhotos.map((p) => ({ p, from: "estimate" }))]
+      .filter(({ p }, i, all) => all.findIndex((x) => str(x.p.id) === str(p.id)) === i)
+      .filter(({ p }) => MEDIA.test(str(p.file_name)) || /^(image|video)\//.test(str(p.file_type)))
+      .map(({ p, from }) => ({ id: str(p.id), fileName: str(p.file_name), url: str(p.url), type: str(p.file_type), from })),
     checks: [
       !d.paid && `Not paid yet (invoices: ${d.statuses.join(", ") || "none"}; outstanding $${dollars(full.outstanding_balance)}). Close-outs wait for Invoice Paid.`,
       !str(full.work_status).startsWith("complete") && `Job status is "${str(full.work_status)}", not complete.`,
