@@ -1,6 +1,6 @@
 // HTML email for the guided Instant Estimate's "Email Quote" option (test build, 2026-12-07).
 // Plain table layout with inline styles so it renders in Gmail, Outlook and phone mail apps.
-// Not sent anywhere yet: the test page shows it as a preview. See operations/quote-flow/journey-map.md.
+// Sent by the French Roofing App from team@ (src/app/api/quote/route.ts hands it over). See operations/quote-flow/journey-map.md.
 
 import { COMPANY } from "@/lib/constants";
 
@@ -70,4 +70,25 @@ export function quoteEmailHtml(sections: QuoteSection[], opts: { videoUrl: strin
     </table>
   </td></tr></table>
 </body></html>`;
+}
+
+/** Plain-text part of the same email (mail apps that don't show HTML). */
+export function quoteEmailText(sections: QuoteSection[], opts: { videoUrl: string }) {
+  const body = sections
+    .map((s) => [`${s.title}: ${s.price}`, ...s.notes, ...s.items.map((i) => `- ${i.label}: ${i.value}`)].join("\n"))
+    .join("\n\n");
+  return [
+    "Your French Roofing estimate",
+    "Ballpark. Exact price at your free roof assessment.",
+    "",
+    body,
+    "",
+    "Next steps",
+    `Watch: Roof Assessment & Finalized Estimate ${opts.videoUrl}`,
+    `Book Roof Assessment: ${COMPANY.bookingUrl}`,
+    "",
+    `${COMPANY.name}`,
+    "Damascus, OR 97089",
+    `${COMPANY.phone}`,
+  ].join("\n");
 }

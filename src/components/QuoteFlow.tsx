@@ -16,144 +16,18 @@ import { COMPANY } from "@/lib/constants";
 import VentDiagram from "./VentDiagram";
 import { HouseIcon, QIcon, RoofShapeIcon } from "./QuoteIcons";
 import FAQS from "@/data/quote-flow-faqs.json";
-import { quoteEmailHtml, type QuoteSection } from "@/lib/quote-email";
+import { quoteEmailHtml } from "@/lib/quote-email";
+import {
+  AGES, CAP_HOURS, CLEANED, DECIDE_TIPS, MAINT_DISCOUNT, MOSS, ONE_CALL, PACKAGES, PROBLEMS, SHAPES, SHINGLES, SIZES, STANDARD,
+  UPGRADES, URGENCY, VIDEO_ID, VIDEO_START, VIDEO_TITLE, VIDEO_URL, computeQuote, range, usd, type Selection, type Svc,
+} from "@/lib/quote";
 
-type Svc = "repair" | "replace" | "clean";
 type StepId =
   | "services"
   | "r-problem" | "r-learn" | "r-age" | "r-decide"
   | "p-size" | "p-shingles" | "p-upgrades" | "p-warranty" | "p-maint" | "p-finance"
   | "c-roof" | "c-learn" | "c-pick"
   | "summary" | "book";
-
-const ONE_CALL = 180;
-const STANDARD = 250;
-const CAP_HOURS = 6;
-const MAINT_DISCOUNT = 500;
-const BASE_PRICE_PER_SQUARE = 500;
-// Placeholder until Brittany records the Next Steps voiceover video (currently the "Meet the crew" video).
-const VIDEO_ID = "0hqL0UgHZUI";
-const VIDEO_START = 32;
-const VIDEO_TITLE = "Next Steps: Roof Assessment & Finalized Estimate";
-const VIDEO_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}&t=${VIDEO_START}s`;
-
-// Hours: Brittany, 2026-12-07. Tips: short facts from the site's own guides (no links out).
-const PROBLEMS = [
-  { id: "leak", icon: "leak", label: "Leak", hours: [2, 4], tips: [
-    "Most leaks start at flashing, pipe boots or missing shingles.",
-    "A stain that comes back after a fix usually means flashing.",
-  ] },
-  { id: "shingles", icon: "shingles", label: "Missing or loose shingles", hours: [1, 2], tips: [
-    "Stay off the roof. Photos from the ground are enough.",
-    "A few missing tabs is a standard repair.",
-    "Exposed underlayment only holds out so long in Oregon rain.",
-  ] },
-  { id: "flashing", icon: "flashing", label: "Flashing, seal or pipe vent", hours: [1, 2], tips: [
-    "Flashing seals where the roof meets chimneys, walls and skylights.",
-    "Pipe boots dry out and crack in 10 to 15 years.",
-    "A real fix replaces the metal, not another bead of caulk.",
-  ] },
-  { id: "vent", icon: "vent", label: "Broken vent, poor ventilation or add vents", hours: [3, 5], tips: [
-    "Air comes in at the soffits and out near the ridge. Both halves matter.",
-    "Poor airflow bakes shingles in summer and traps moisture in winter.",
-    "Don't mix vent types. Box vents and a ridge vent fight each other.",
-  ] },
-  { id: "gutter", icon: "gutter", label: "Gutter or downspout needs reconnecting", hours: [1, 2], tips: [
-    "Loose gutters dump water down the siding and at the foundation.",
-    "Water backs into the fascia, and rot starts at the roof edge.",
-  ] },
-  { id: "soffit", icon: "soffit", label: "Soffit repair", hours: [2, 3], tips: [
-    "Soffits are the underside of the eaves.",
-    "Their vents are where your attic breathes in.",
-  ] },
-  { id: "storm", icon: "storm", label: "Storm damage", hours: null, tips: [
-    "Stay off the roof and keep water out of the house.",
-    "Photograph everything before cleanup. The photos are the claim.",
-    "Don't sign anything on day one.",
-  ] },
-  { id: "moss", icon: "moss", label: "Moss", hours: null, tips: [
-    "Moss holds water on shingles and lifts their edges.",
-    "Never pressure-wash. It strips granules and can void the warranty.",
-  ] },
-  { id: "other", icon: "other", label: "Something else", hours: null, tips: [] },
-] as const;
-
-const DECIDE_TIPS = [
-  "One problem in one spot? Repair.",
-  "Worn shingles on every slope? Replace.",
-  "Third or fourth repair? The math has flipped.",
-  "A new roof resets shingles, underlayment, flashing and boots at once.",
-];
-
-const AGES = ["Under 10 yrs", "10-20 yrs", "20+ yrs", "Not sure"] as const;
-const URGENCY = ["Leaking now", "Can wait"] as const;
-
-const SIZES = [
-  { id: "small", label: "Small", sqft: "1,000-1,500 sq ft", squares: 12, scale: 0.62 },
-  { id: "medium", label: "Medium", sqft: "1,500-2,500 sq ft", squares: 20, scale: 0.76 },
-  { id: "large", label: "Large", sqft: "2,500-3,500 sq ft", squares: 30, scale: 0.88 },
-  { id: "xl", label: "Extra large", sqft: "3,500+ sq ft", squares: 40, scale: 1 },
-] as const;
-
-const SHAPES = [
-  { id: "standard", label: "Standard", hint: "Walkable, simple", multiplier: 1.0 },
-  { id: "moderate", label: "Moderate", hint: "Steeper, some valleys", multiplier: 1.15 },
-  { id: "complex", label: "Complex", hint: "Steep, many levels", multiplier: 1.3 },
-] as const;
-
-const SHINGLES = [
-  {
-    id: "landmark", tier: "Good", name: "CertainTeed Landmark", multiplier: 1.0, warranty: "Lifetime limited",
-    best: "Most popular. Great value.",
-    pros: ["Dimensional look", "Wind rated to 130 mph", "Algae resistant"],
-    cons: ["Fewer premium features"],
-  },
-  {
-    id: "landmark-pro", tier: "Better", name: "CertainTeed Landmark Pro", multiplier: 1.2, warranty: "Lifetime limited + extended",
-    best: "A step up in looks and life.",
-    pros: ["Thicker profile", "Richer Max Def colors", "Lasts longer than Landmark"],
-    cons: ["Costs a bit more"],
-  },
-  {
-    id: "presidential", tier: "Best", name: "CertainTeed Presidential", multiplier: 1.5, warranty: "Lifetime limited + premium",
-    best: "Wood-shake look, top tier.",
-    pros: ["Best warranty tier", "Class 4 impact resistance", "Heavyweight"],
-    cons: ["Highest price", "Heavier"],
-  },
-] as const;
-
-const UPGRADES = [
-  {
-    id: "ridge", name: "Ridge vent", price: 1200 as number | null, tag: "Recommended", icon: "vent",
-    what: "One continuous vent along the peak, instead of a few box vents.",
-    pros: ["Even attic airflow", "Less heat and moisture", "Cleaner look"],
-    cons: ["Needs good soffit intake"],
-  },
-  {
-    id: "valley", name: "Metal valley", price: null as number | null, tag: "", icon: "valley",
-    what: "Exposed metal lines the valleys, where two slopes meet.",
-    pros: ["Sheds water and debris better", "Good under Oregon trees"],
-    cons: ["Still needs to be kept clear"],
-  },
-  {
-    id: "gutters", name: "New gutters & downspouts", price: 2500 as number | null, tag: "", icon: "gutter",
-    what: "Seamless aluminum, sized for Oregon rain. One project, one contact.",
-    pros: ["No leaky seams", "Protects siding and foundation"],
-    cons: ["Schedules with our gutter partner"],
-  },
-];
-
-const PACKAGES = [
-  { id: "care", icon: "trees1", name: "Clean Care", fit: "Simple roof, few trees", perVisit: 750, perYear: 1200 },
-  { id: "guard", icon: "trees2", name: "Clean Guard", fit: "Mixed roof, some trees", perVisit: 1000, perYear: 1800 },
-  { id: "preserve", icon: "trees3", name: "Clean Preserve", fit: "Complex roof or lots of trees", perVisit: 1400, perYear: 2400 },
-] as const;
-
-const MOSS = ["None", "Some", "A lot"] as const;
-const CLEANED = ["Under 1 yr", "1-3 yrs", "3+ yrs", "Never"] as const;
-
-const usd = (n: number) => `$${n.toLocaleString()}`;
-const range = (a: number, b: number) => (a === b ? usd(a) : `${usd(a)}-${usd(b)}`);
 
 const STOP = new Set("a an the is are do does did i my me we you your our it its of to in on for and or how what when why can will be with if this that there any much long get have has should would at by from about".split(" "));
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
@@ -221,7 +95,8 @@ export default function QuoteFlow() {
   const [meet, setMeet] = useState<"yes" | "no" | null>(null);
   const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
+  const [sendState, setSendState] = useState<{ for: "email" | "book"; status: "sending" | "sent" | "test" | "error"; msg?: string } | null>(null);
+  const [honey, setHoney] = useState("");
 
   const offerReplace = svc.has("repair") && !svc.has("replace") && age === "20+ yrs";
 
@@ -257,71 +132,41 @@ export default function QuoteFlow() {
 
   const toggle = <T,>(set: Set<T>, v: T) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); return n; };
 
-  // ── prices ──
-  const repairPrice = useMemo(() => {
-    const picked = PROBLEMS.filter((p) => problems.has(p.id));
-    const priced = picked.filter((p) => p.hours);
-    const lo = Math.min(CAP_HOURS, Math.max(1, priced.reduce((s, p) => s + (p.hours ? p.hours[0] : 0), 0)));
-    const hi = Math.min(CAP_HOURS, Math.max(1, priced.reduce((s, p) => s + (p.hours ? p.hours[1] : 0), 0)));
-    return { picked, priced, unpriced: picked.filter((p) => !p.hours && p.id !== "moss"), lo, hi };
-  }, [problems]);
+  // ── prices (shared with the server: src/lib/quote.ts) ──
+  const sel: Selection = useMemo(() => ({
+    services: [...svc], notSure, problems: [...problems], sizeId, shapeId, shingleId, upgrades: [...ups], maint, finance, pkgId, cleanPlan,
+  }), [svc, notSure, problems, sizeId, shapeId, shingleId, ups, maint, finance, pkgId, cleanPlan]);
+  const quote = useMemo(() => computeQuote(sel), [sel]);
+  const { repairPrice, size, shingle, replaceRange, maintPkg, cleanPkg, sections: quoteSections } = quote;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
-  const size = SIZES.find((s) => s.id === sizeId);
-  const shape = SHAPES.find((s) => s.id === shapeId);
-  const shingle = SHINGLES.find((s) => s.id === shingleId);
-  const roofRange = (mult: number) => {
-    if (!size || !shape) return null;
-    const base = size.squares * BASE_PRICE_PER_SQUARE * mult * shape.multiplier;
-    const add = UPGRADES.filter((u) => ups.has(u.id) && u.price).reduce((s, u) => s + (u.price ?? 0), 0);
-    return { low: Math.round((base * 0.85 + add) / 100) * 100, high: Math.round((base * 1.15 + add) / 100) * 100 };
+  // Email Quote / Book Roof Assessment -> /api/quote (sends from team@ and saves to the CRM via the French Roofing App)
+  const sendQuote = async (intent: "email" | "book") => {
+    setSendState({ for: intent, status: "sending" });
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intent, email: email.trim(), meet: intent === "book" ? meet : null, selection: sel, website: honey }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.test) { setSendState({ for: intent, status: "test" }); return "test"; }
+      if (!res.ok) { setSendState({ for: intent, status: "error", msg: data.error || "Something went wrong. Please try again." }); return "error"; }
+      setSendState({ for: intent, status: "sent" });
+      return "sent";
+    } catch {
+      setSendState({ for: intent, status: "error", msg: "Something went wrong. Please try again." });
+      return "error";
+    }
   };
-  const replaceRange = shingle ? roofRange(shingle.multiplier) : null;
-  const maintPkg = PACKAGES.find((p) => p.id === maint);
-  const cleanPkg = PACKAGES.find((p) => p.id === pkgId);
-
-  // ── the quote as plain sections (for the email) ──
-  const quoteSections = useMemo<QuoteSection[]>(() => {
-    const out: QuoteSection[] = [];
-    if (svc.has("repair")) {
-      const hasPrice = repairPrice.priced.length > 0;
-      out.push({
-        title: "Repair",
-        price: hasPrice ? range(repairPrice.lo * ONE_CALL, repairPrice.hi * ONE_CALL) : "Priced on site",
-        notes: hasPrice ? [`One-call repair, $${ONE_CALL}/hr. Standard: ${range(repairPrice.lo * STANDARD, repairPrice.hi * STANDARD)} ($${STANDARD}/hr).`, `Materials included. 1-hr minimum, ${CAP_HOURS}-hr max.`] : [],
-        items: [
-          ...repairPrice.priced.map((p) => ({ label: p.label, value: `${p.hours![0]}-${p.hours![1]} hrs` })),
-          ...repairPrice.unpriced.map((p) => ({ label: p.label, value: "Priced on site" })),
-        ],
-      });
-    }
-    if (svc.has("replace") && replaceRange && shingle) {
-      out.push({
-        title: "Replacement",
-        price: range(replaceRange.low, replaceRange.high),
-        notes: [
-          `${shingle.name}${size ? `, ${size.label.toLowerCase()} roof` : ""}`,
-          ...(finance ? [`Or as low as ${usd(Math.round(replaceRange.low / 60))}/mo, 0% for 60 months`] : []),
-        ],
-        items: [
-          ...UPGRADES.filter((u) => ups.has(u.id)).map((u) => ({ label: u.name, value: u.price ? `+${usd(u.price)}` : "Priced at assessment" })),
-          ...(maintPkg && !notSure ? [{ label: `${maintPkg.name} ($${MAINT_DISCOUNT} off)`, value: `${usd(maintPkg.perYear - MAINT_DISCOUNT)}/yr` }] : []),
-        ],
-      });
-    }
-    if (svc.has("clean") && cleanPkg) {
-      out.push({
-        title: "Cleaning & maintenance",
-        price: cleanPlan === "once" ? usd(cleanPkg.perVisit) : `${usd(cleanPkg.perYear)}/yr`,
-        notes: [
-          `${cleanPkg.name}, ${cleanPlan === "once" ? "one visit" : "2 visits a year"}`,
-          ...(cleanPlan === "annual" && svc.has("replace") ? [`${usd(cleanPkg.perYear - MAINT_DISCOUNT)}/yr with a new roof ($${MAINT_DISCOUNT} off)`] : []),
-        ],
-        items: [],
-      });
-    }
-    return out;
-  }, [svc, repairPrice, replaceRange, shingle, size, finance, ups, maintPkg, notSure, cleanPkg, cleanPlan]);
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const Honeypot = () => (
+    <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honey} onChange={(e) => setHoney(e.target.value)} className="hidden" aria-hidden="true" />
+  );
+  const emailInput = (id: string) => (
+    <input id={id} type="email" autoComplete="email" inputMode="email" value={email}
+      onChange={(e) => { setEmail(e.target.value); setSendState(null); }}
+      placeholder="you@example.com" className="min-h-12 w-full flex-1 rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-lg focus:border-[#092e5e] focus:outline-none" />
+  );
 
   // ── ask a question ──
   const matches = useMemo(() => {
@@ -765,21 +610,25 @@ export default function QuoteFlow() {
                 </button>
               </div>
               {emailOpen && (
-                <form className="mt-4 rounded-xl bg-[#f5f1ea] p-5" onSubmit={(e) => { e.preventDefault(); if (emailOk) setEmailSent(true); }}>
+                <form className="mt-4 rounded-xl bg-[#f5f1ea] p-5" onSubmit={(e) => { e.preventDefault(); if (emailOk) sendQuote("email"); }}>
                   <label htmlFor="qf-email" className="text-lg font-bold text-[#092e5e]">Your email</label>
+                  <Honeypot />
                   <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-                    <input id="qf-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailSent(false); }}
-                      placeholder="you@example.com" className="min-h-12 flex-1 rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-lg focus:border-[#092e5e] focus:outline-none" />
-                    <button type="submit" disabled={!emailOk} className="flex items-center justify-center gap-2 rounded-lg bg-[#092e5e] px-6 py-3 text-lg font-bold text-white disabled:opacity-40">
-                      <QIcon name="send" className="h-6 w-6 [&_path:first-child]:fill-white" />Send my quote
+                    {emailInput("qf-email")}
+                    <button type="submit" disabled={!emailOk || sendState?.status === "sending"} className="flex items-center justify-center gap-2 rounded-lg bg-[#092e5e] px-6 py-3 text-lg font-bold text-white disabled:opacity-40">
+                      <QIcon name="send" className="h-6 w-6 [&_path:first-child]:fill-white" />{sendState?.for === "email" && sendState.status === "sending" ? "Sending..." : "Send my quote"}
                     </button>
                   </div>
-                  {emailSent && (
-                    <div className="mt-4" aria-live="polite">
-                      <p className="text-base text-[#c04520]">Test page: not sent or saved. Live, this email goes to {email.trim()} and the address is saved for the team. Preview:</p>
-                      <iframe title="Email preview" srcDoc={quoteEmailHtml(quoteSections, { videoUrl: VIDEO_URL })} className="mt-3 h-[560px] w-full rounded-lg border border-gray-300 bg-white" />
-                    </div>
-                  )}
+                  <div aria-live="polite">
+                    {sendState?.for === "email" && sendState.status === "sent" && <p className="mt-3 text-lg font-semibold text-green-800">Sent! Check your inbox.</p>}
+                    {sendState?.for === "email" && sendState.status === "error" && <p className="mt-3 text-base text-[#c04520]">{sendState.msg}</p>}
+                    {sendState?.for === "email" && sendState.status === "test" && (
+                      <div className="mt-4">
+                        <p className="text-base text-[#c04520]">Test page: email sending isn&apos;t switched on here yet. Preview:</p>
+                        <iframe title="Email preview" srcDoc={quoteEmailHtml(quoteSections, { videoUrl: VIDEO_URL })} className="mt-3 h-[560px] w-full rounded-lg border border-gray-300 bg-white" />
+                      </div>
+                    )}
+                  </div>
                 </form>
               )}
               <div className="mt-8"><NextStepsVideo /></div>
@@ -802,13 +651,29 @@ export default function QuoteFlow() {
                 </button>
               </div>
               {meet && (
-                <>
-                  <a href={COMPANY.bookingUrl} target="_blank" rel="noopener noreferrer"
-                    className="mt-6 flex items-center justify-center gap-3 rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40]">
-                    <QIcon name="calendar" className="h-8 w-8" />Pick a time &rarr;
-                  </a>
-                  <p className="mt-2 text-center text-base text-[#c04520]">Test page: this answer isn&apos;t passed to Housecall Pro yet.</p>
-                </>
+                <form className="mt-6" onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!emailOk) return;
+                  const r = await sendQuote("book");
+                  if (r === "sent") window.location.href = COMPANY.bookingUrl;
+                }}>
+                  <label htmlFor="qf-book-email" className="text-lg font-bold text-[#092e5e]">Your email</label>
+                  <p className="text-base text-gray-600">We&apos;ll send your estimate and the video.</p>
+                  <Honeypot />
+                  <div className="mt-2">{emailInput("qf-book-email")}</div>
+                  <button type="submit" disabled={!emailOk || sendState?.status === "sending"}
+                    className="mt-4 flex w-full items-center justify-center gap-3 rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40] disabled:opacity-40">
+                    <QIcon name="calendar" className="h-8 w-8" />{sendState?.for === "book" && sendState.status === "sending" ? "One sec..." : <>Pick a time &rarr;</>}
+                  </button>
+                  <div aria-live="polite">
+                    {sendState?.for === "book" && (sendState.status === "test" || sendState.status === "error") && (
+                      <div className="mt-3 text-center">
+                        <p className="text-base text-[#c04520]">{sendState.status === "test" ? "Test page: not sent or saved here yet." : sendState.msg}</p>
+                        <a href={COMPANY.bookingUrl} className="mt-2 inline-block text-lg font-bold text-[#092e5e] underline underline-offset-4">Go to the calendar anyway</a>
+                      </div>
+                    )}
+                  </div>
+                </form>
               )}
               <div className="mt-5"><button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back to my estimate</button></div>
             </div>
