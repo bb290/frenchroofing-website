@@ -2,7 +2,8 @@
 
 /*
   Guided Instant Estimate (test build, 2026-12-07). Flow and decisions: operations/quote-flow/journey-map.md.
-  Brittany's rules: few words on every screen; teach as they go from guides we already have; repair prices are
+  Brittany's rules: few words on every screen; teach as they go with short bullets (no links out to guides); every
+  price waits for the summary at the end; repair prices are
   ranges pending inspection ($180/hr one-call repair, $250/hr otherwise, materials included, 1-hr minimum, 6-hr
   cap); only 3 upgrades (ridge vent, metal valley, gutters); $500 off annual maintenance with a new roof; financing
   is ask-first; the ending is "book the assessment" or "watch the video".
@@ -15,12 +16,10 @@ import VentDiagram from "./VentDiagram";
 import { HouseIcon, QIcon, RoofShapeIcon } from "./QuoteIcons";
 import FAQS from "@/data/quote-flow-faqs.json";
 
-export type Explainer = { slug: string; title: string; description: string };
-
 type Svc = "repair" | "replace" | "clean";
 type StepId =
   | "services"
-  | "r-problem" | "r-learn" | "r-age" | "r-decide" | "r-price"
+  | "r-problem" | "r-learn" | "r-age" | "r-decide"
   | "p-size" | "p-shingles" | "p-upgrades" | "p-warranty" | "p-maint" | "p-finance"
   | "c-roof" | "c-learn" | "c-pick"
   | "summary" | "video";
@@ -31,17 +30,53 @@ const CAP_HOURS = 6;
 const MAINT_DISCOUNT = 500;
 const BASE_PRICE_PER_SQUARE = 500;
 
+// Hours: Brittany, 2026-12-07. Tips: short facts from the site's own guides (no links out).
 const PROBLEMS = [
-  { id: "leak", icon: "leak", label: "Leak", hours: [2, 4], guides: ["why-is-my-roof-leaking"] },
-  { id: "shingles", icon: "shingles", label: "Missing or loose shingles", hours: [1, 2], guides: ["shingles-blew-off-roof"] },
-  { id: "flashing", icon: "flashing", label: "Flashing, seal or pipe vent", hours: [1, 2], guides: ["roof-flashing-leaks", "skylight-leaks"] },
-  { id: "vent", icon: "vent", label: "Broken vent, poor ventilation or add vents", hours: null, guides: ["roof-ventilation-explained"] },
-  { id: "gutter", icon: "gutter", label: "Gutter or downspout needs reconnecting", hours: null, guides: ["clogged-gutters-roof-damage"] },
-  { id: "soffit", icon: "soffit", label: "Soffit repair", hours: null, guides: [] },
-  { id: "storm", icon: "storm", label: "Storm damage", hours: null, guides: ["roof-storm-damage-insurance-oregon"] },
-  { id: "moss", icon: "moss", label: "Moss", hours: null, guides: ["moss-on-roof-oregon"] },
-  { id: "other", icon: "other", label: "Something else", hours: null, guides: [] },
+  { id: "leak", icon: "leak", label: "Leak", hours: [2, 4], tips: [
+    "Most leaks start at flashing, pipe boots or missing shingles.",
+    "A stain that comes back after a fix usually means flashing.",
+  ] },
+  { id: "shingles", icon: "shingles", label: "Missing or loose shingles", hours: [1, 2], tips: [
+    "Stay off the roof. Photos from the ground are enough.",
+    "A few missing tabs is a standard repair.",
+    "Exposed underlayment only holds out so long in Oregon rain.",
+  ] },
+  { id: "flashing", icon: "flashing", label: "Flashing, seal or pipe vent", hours: [1, 2], tips: [
+    "Flashing seals where the roof meets chimneys, walls and skylights.",
+    "Pipe boots dry out and crack in 10 to 15 years.",
+    "A real fix replaces the metal, not another bead of caulk.",
+  ] },
+  { id: "vent", icon: "vent", label: "Broken vent, poor ventilation or add vents", hours: [3, 5], tips: [
+    "Air comes in at the soffits and out near the ridge. Both halves matter.",
+    "Poor airflow bakes shingles in summer and traps moisture in winter.",
+    "Don't mix vent types. Box vents and a ridge vent fight each other.",
+  ] },
+  { id: "gutter", icon: "gutter", label: "Gutter or downspout needs reconnecting", hours: [1, 2], tips: [
+    "Loose gutters dump water down the siding and at the foundation.",
+    "Water backs into the fascia, and rot starts at the roof edge.",
+  ] },
+  { id: "soffit", icon: "soffit", label: "Soffit repair", hours: [2, 3], tips: [
+    "Soffits are the underside of the eaves.",
+    "Their vents are where your attic breathes in.",
+  ] },
+  { id: "storm", icon: "storm", label: "Storm damage", hours: null, tips: [
+    "Stay off the roof and keep water out of the house.",
+    "Photograph everything before cleanup. The photos are the claim.",
+    "Don't sign anything on day one.",
+  ] },
+  { id: "moss", icon: "moss", label: "Moss", hours: null, tips: [
+    "Moss holds water on shingles and lifts their edges.",
+    "Never pressure-wash. It strips granules and can void the warranty.",
+  ] },
+  { id: "other", icon: "other", label: "Something else", hours: null, tips: [] },
 ] as const;
+
+const DECIDE_TIPS = [
+  "One problem in one spot? Repair.",
+  "Worn shingles on every slope? Replace.",
+  "Third or fourth repair? The math has flipped.",
+  "A new roof resets shingles, underlayment, flashing and boots at once.",
+];
 
 const AGES = ["Under 10 yrs", "10-20 yrs", "20+ yrs", "Not sure"] as const;
 const URGENCY = ["Leaking now", "Can wait"] as const;
@@ -82,19 +117,19 @@ const SHINGLES = [
 
 const UPGRADES = [
   {
-    id: "ridge", name: "Ridge vent", price: 1200 as number | null, tag: "Recommended", icon: "vent", guide: "roof-ventilation-explained",
+    id: "ridge", name: "Ridge vent", price: 1200 as number | null, tag: "Recommended", icon: "vent",
     what: "One continuous vent along the peak, instead of a few box vents.",
     pros: ["Even attic airflow", "Less heat and moisture", "Cleaner look"],
     cons: ["Needs good soffit intake"],
   },
   {
-    id: "valley", name: "Metal valley", price: null as number | null, tag: "", icon: "valley", guide: "roof-valley-options",
+    id: "valley", name: "Metal valley", price: null as number | null, tag: "", icon: "valley",
     what: "Exposed metal lines the valleys, where two slopes meet.",
     pros: ["Sheds water and debris better", "Good under Oregon trees"],
     cons: ["Still needs to be kept clear"],
   },
   {
-    id: "gutters", name: "New gutters & downspouts", price: 2500 as number | null, tag: "", icon: "gutter", guide: "clogged-gutters-roof-damage",
+    id: "gutters", name: "New gutters & downspouts", price: 2500 as number | null, tag: "", icon: "gutter",
     what: "Seamless aluminum, sized for Oregon rain. One project, one contact.",
     pros: ["No leaky seams", "Protects siding and foundation"],
     cons: ["Schedules with our gutter partner"],
@@ -124,7 +159,7 @@ function Check() {
   );
 }
 
-export default function QuoteFlow({ explainers }: { explainers: Record<string, Explainer> }) {
+export default function QuoteFlow() {
   const [step, setStep] = useState<StepId>("services");
   const [svc, setSvc] = useState<Set<Svc>>(new Set());
   const [notSure, setNotSure] = useState(false);
@@ -157,9 +192,8 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
     if (svc.has("repair")) {
       f.push("r-problem", "r-learn", "r-age");
       if (offerReplace || step === "r-decide") f.push("r-decide");
-      f.push("r-price");
     }
-    if (svc.has("replace")) f.push("p-size", "p-shingles", "p-upgrades", "p-warranty", ...(notSure ? [] : (["p-maint"] as StepId[])), "p-finance");
+    if (svc.has("replace")) f.push("p-size", "p-shingles", "p-upgrades", "p-warranty", ...(notSure || svc.has("clean") ? [] : (["p-maint"] as StepId[])), "p-finance");
     if (svc.has("clean")) f.push("c-roof", "c-learn", "c-pick");
     f.push("summary");
     return f;
@@ -244,16 +278,10 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
       <Primary onClick={next} disabled={!canNext}>{label} &rarr;</Primary>
     </div>
   );
-  const Learn = ({ slugs }: { slugs: readonly string[] }) => (
-    <div className="space-y-3">
-      {slugs.map((s) => explainers[s]).filter(Boolean).map((e) => (
-        <div key={e.slug} className="rounded-xl bg-[#f5f1ea] p-4">
-          <p className="text-lg font-bold text-[#092e5e]">{e.title}</p>
-          <p className="mt-1 text-base text-[#3e3d3b]">{e.description}</p>
-          <a href={`/guides/${e.slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-base font-semibold text-[#c04520] underline underline-offset-4">Read more</a>
-        </div>
-      ))}
-    </div>
+  const Tips = ({ items }: { items: readonly string[] }) => (
+    <ul className="space-y-2 rounded-xl bg-[#f5f1ea] p-4 text-lg text-[#3e3d3b]">
+      {items.map((t) => <li key={t} className="flex gap-2"><Check />{t}</li>)}
+    </ul>
   );
   const Group = ({ label, items, value, set }: { label: string; items: readonly string[]; value: string | null; set: (v: string) => void }) => (
     <fieldset className="mt-5">
@@ -360,7 +388,14 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
           {step === "r-learn" && (
             <div>
               <H>Good to know</H>
-              <div className="mt-5"><Learn slugs={PROBLEMS.filter((p) => problems.has(p.id)).flatMap((p) => p.guides)} /></div>
+              <div className="mt-5 space-y-4">
+                {PROBLEMS.filter((p) => problems.has(p.id) && p.tips.length > 0).map((p) => (
+                  <div key={p.id}>
+                    <p className="mb-2 flex items-center gap-2 text-lg font-bold text-[#092e5e]"><QIcon name={p.icon} className="h-7 w-7" />{p.label}</p>
+                    <Tips items={p.tips} />
+                  </div>
+                ))}
+              </div>
               {problems.has("other") && <p className="mt-3 text-base text-gray-600">Something else? We&apos;ll look at it on site.</p>}
               <Nav />
             </div>
@@ -380,49 +415,12 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
             <div>
               <H>Repair or replace?</H>
               <Sub>At 20+ years, it&apos;s worth comparing.</Sub>
-              <div className="mt-5"><Learn slugs={["repair-or-replace-roof"]} /></div>
+              <div className="mt-5"><Tips items={DECIDE_TIPS} /></div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <button type="button" className={opt(false)} onClick={() => { setSvc((s) => new Set(s).add("replace")); setStep("r-price"); }}>Add a replacement quote</button>
-                <button type="button" className={opt(false)} onClick={() => setStep("r-price")}>Just the repair</button>
+                <button type="button" className={opt(false)} onClick={() => { setSvc((s) => new Set(s).add("replace")); setStep("p-size"); }}>Add a replacement quote</button>
+                <button type="button" className={opt(false)} onClick={() => setStep(flow[idx + 1])}>Just the repair</button>
               </div>
               <div className="mt-5"><button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back</button></div>
-            </div>
-          )}
-
-          {step === "r-price" && (
-            <div>
-              <H>Your repair estimate</H>
-              <Sub>A range, pending a full inspection.</Sub>
-              {repairPrice.priced.length > 0 && (
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border-2 border-[#092e5e] bg-[#ffbd59]/15 p-5">
-                    <p className="text-base font-bold text-[#c04520]">One-call repair</p>
-                    <p className="mt-1 text-3xl font-extrabold text-[#092e5e]">{range(repairPrice.lo * ONE_CALL, repairPrice.hi * ONE_CALL)}</p>
-                    <p className="mt-1 text-base text-[#3e3d3b]">${ONE_CALL}/hr. Diagnosed and fixed in one visit.</p>
-                  </div>
-                  <div className="rounded-xl border-2 border-gray-200 p-5">
-                    <p className="text-base font-bold text-gray-600">Standard</p>
-                    <p className="mt-1 text-3xl font-extrabold text-[#092e5e]">{range(repairPrice.lo * STANDARD, repairPrice.hi * STANDARD)}</p>
-                    <p className="mt-1 text-base text-[#3e3d3b]">${STANDARD}/hr on site.</p>
-                  </div>
-                </div>
-              )}
-              <ul className="mt-5 space-y-2 text-lg">
-                {repairPrice.priced.map((p) => (
-                  <li key={p.id} className="flex justify-between gap-4 border-b border-gray-100 pb-2">
-                    <span className="flex items-center gap-2"><QIcon name={p.icon} className="h-7 w-7" />{p.label}</span><span className="whitespace-nowrap text-gray-600">{p.hours![0]}-{p.hours![1]} hrs</span>
-                  </li>
-                ))}
-                {repairPrice.unpriced.map((p) => (
-                  <li key={p.id} className="flex justify-between gap-4 border-b border-gray-100 pb-2">
-                    <span className="flex items-center gap-2"><QIcon name={p.icon} className="h-7 w-7" />{p.label}</span><span className="whitespace-nowrap text-gray-600">Priced on site</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 rounded-xl bg-[#f5f1ea] p-4 text-base text-[#3e3d3b]">
-                Materials included. 1-hr minimum. Never more than {CAP_HOURS} hrs. Over a day? That&apos;s an extensive repair: we go over options together.
-              </p>
-              <Nav />
             </div>
           )}
 
@@ -458,16 +456,14 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
           {step === "p-shingles" && (
             <div>
               <H>Compare shingles</H>
-              <Sub>All CertainTeed. Prices for your roof.</Sub>
-              <div className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+              <Sub>All CertainTeed.</Sub>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 {SHINGLES.map((s) => {
-                  const r = roofRange(s.multiplier);
                   const on = shingleId === s.id;
                   return (
-                    <div key={s.id} className={`flex w-[80%] flex-none snap-start flex-col rounded-xl border-2 p-4 sm:w-auto ${on ? "border-[#092e5e] bg-[#ffbd59]/15" : "border-gray-200"}`}>
+                    <div key={s.id} className={`flex flex-col rounded-xl border-2 p-4 ${on ? "border-[#092e5e] bg-[#ffbd59]/15" : "border-gray-200"}`}>
                       <span className="self-start rounded-md bg-[#092e5e] px-2.5 py-0.5 text-base font-bold text-white">{s.tier}</span>
                       <p className="mt-2 text-lg font-bold leading-snug text-[#092e5e]">{s.name.replace("CertainTeed ", "")}</p>
-                      <p className="mt-2 text-2xl font-extrabold text-[#092e5e]">{r ? range(r.low, r.high) : ""}</p>
                       <dl className="mb-4 mt-3 space-y-3 text-base">
                         <div><dt className="font-semibold text-gray-600">Warranty</dt><dd>{s.warranty}</dd></div>
                         <div><dt className="font-semibold text-gray-600">Best for</dt><dd>{s.best}</dd></div>
@@ -482,8 +478,6 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                   );
                 })}
               </div>
-              <p className="mt-2 text-base text-gray-600 sm:hidden">Swipe to compare &rarr;</p>
-              <div className="mt-4"><Learn slugs={["shingle-product-lines"]} /></div>
               <Nav canNext={!!shingleId} />
             </div>
           )}
@@ -492,10 +486,7 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
             <div>
               <p className="text-base font-semibold text-gray-600">Upgrade {upIdx + 1} of {UPGRADES.length}</p>
               <div className="mt-1 flex items-center gap-3">{up.id !== "ridge" && <QIcon name={up.icon} className="h-12 w-12" />}<H>{up.name}</H></div>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                {up.tag && <span className="rounded-md bg-[#ffbd59] px-2 py-0.5 text-base font-semibold text-[#092e5e]">{up.tag}</span>}
-                <span className="text-xl font-bold text-[#092e5e]">{up.price ? `+${usd(up.price)}` : "Priced at assessment"}</span>
-              </div>
+              {up.tag && <span className="mt-2 inline-block rounded-md bg-[#ffbd59] px-2 py-0.5 text-base font-semibold text-[#092e5e]">{up.tag}</span>}
               <p className="mt-3 text-lg text-[#3e3d3b]">{up.what}</p>
               {up.id === "ridge" && (
                 <div className="mt-4 grid grid-cols-2 gap-3">
@@ -507,7 +498,6 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                 <ul className="space-y-1 text-base">{up.pros.map((p) => <li key={p} className="flex gap-2"><Check />{p}</li>)}</ul>
                 <ul className="space-y-1 text-base text-gray-700">{up.cons.map((c) => <li key={c}>Watch out: {c}</li>)}</ul>
               </div>
-              <div className="mt-4"><Learn slugs={[up.guide]} /></div>
               <div className="mt-6 grid grid-cols-2 gap-3">
                 {(["Add", "Skip"] as const).map((choice) => {
                   const on = choice === "Add" ? ups.has(up.id) : false;
@@ -547,7 +537,6 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                   <p className="mt-1 text-base">Both warranties require a maintained roof: clean gutters, no moss.</p>
                 </div>
               </div>
-              <div className="mt-4"><Learn slugs={["roofing-warranties-explained"]} /></div>
               <Nav />
             </div>
           )}
@@ -555,14 +544,11 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
           {step === "p-maint" && (
             <div>
               <H>Add maintenance?</H>
-              <Sub>${MAINT_DISCOUNT} off the annual program with your new roof. 2 visits a year.</Sub>
+              <Sub>${MAINT_DISCOUNT} off the annual program with your new roof. 2 visits a year. Prices at the end.</Sub>
               <div className="mt-6 space-y-3">
                 {PACKAGES.map((p) => (
                   <button key={p.id} type="button" aria-pressed={maint === p.id} className={opt(maint === p.id)} onClick={() => setMaint(p.id)}>
-                    <span className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="flex items-center gap-3"><QIcon name={p.icon} /><span>{p.name}<span className="block text-base font-normal text-gray-600">{p.fit}</span></span></span>
-                      <span className="text-right"><s className="text-base font-normal text-gray-500">{usd(p.perYear)}</s> <span className="text-xl font-bold text-[#092e5e]">{usd(p.perYear - MAINT_DISCOUNT)}/yr</span></span>
-                    </span>
+                    <span className="flex items-center gap-3"><QIcon name={p.icon} /><span>{p.name}<span className="block text-base font-normal text-gray-600">{p.fit}</span></span></span>
                   </button>
                 ))}
                 <div className="grid grid-cols-2 gap-3">
@@ -577,19 +563,12 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
           {step === "p-finance" && (
             <div>
               <div className="flex items-center gap-3"><QIcon name="money" className="h-12 w-12" /><H>See financing options?</H></div>
+              <Sub>0% through Enhancify. Shown with your estimate.</Sub>
               <div className="mt-6 grid grid-cols-2 gap-3">
-                <button type="button" aria-pressed={finance === true} className={opt(finance === true)} onClick={() => setFinance(true)}>Yes</button>
+                <button type="button" aria-pressed={finance === true} className={opt(finance === true)} onClick={() => { setFinance(true); next(); }}>Yes</button>
                 <button type="button" aria-pressed={finance === false} className={opt(finance === false)} onClick={() => { setFinance(false); next(); }}>Skip</button>
               </div>
-              {finance && replaceRange && (
-                <div className="mt-6 rounded-xl border-2 border-[#092e5e] bg-[#ffbd59]/15 p-5">
-                  <p className="text-lg text-[#3e3d3b]">As low as</p>
-                  <p className="text-4xl font-extrabold text-[#092e5e]">{usd(Math.round(replaceRange.low / 60))}/mo</p>
-                  <p className="mt-1 text-base text-[#3e3d3b]">0% financing through Enhancify, 60 months.</p>
-                  <div className="mt-3"><Learn slugs={["roof-financing-explained"]} /></div>
-                </div>
-              )}
-              <Nav canNext={finance !== null} />
+              <div className="mt-5"><button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back</button></div>
             </div>
           )}
 
@@ -612,11 +591,11 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
           {step === "c-learn" && (
             <div>
               <H>Good to know</H>
-              <ul className="mt-5 space-y-3 text-lg">
-                <li className="flex gap-2"><Check />Every cleaning includes gutters, downspouts, and moss and mold prevention.</li>
-                <li className="flex gap-2"><Check />Regular care adds an estimated 3-5 years of roof life in the Pacific Northwest.</li>
-              </ul>
-              <div className="mt-5"><Learn slugs={["how-often-clean-roof-oregon"]} /></div>
+              <div className="mt-5"><Tips items={[
+                "Every cleaning includes gutters, downspouts, and moss and mold prevention.",
+                "Regular care adds an estimated 3-5 years of roof life in the Pacific Northwest.",
+                "Never pressure-washed. It strips granules off the shingles.",
+              ]} /></div>
               <Nav />
             </div>
           )}
@@ -627,10 +606,10 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
               <Sub>{cleanPkg.fit}</Sub>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <button type="button" aria-pressed={cleanPlan === "annual"} className={opt(cleanPlan === "annual")} onClick={() => setCleanPlan("annual")}>
-                  Annual program<span className="block text-2xl font-extrabold text-[#092e5e]">{usd(cleanPkg.perYear)}/yr</span><span className="block text-base font-normal text-gray-600">2 visits included</span>
+                  <span className="flex items-center gap-3"><QIcon name="calendar" /><span>Annual program<span className="block text-base font-normal text-gray-600">2 visits a year</span></span></span>
                 </button>
                 <button type="button" aria-pressed={cleanPlan === "once"} className={opt(cleanPlan === "once")} onClick={() => setCleanPlan("once")}>
-                  One visit<span className="block text-2xl font-extrabold text-[#092e5e]">{usd(cleanPkg.perVisit)}</span><span className="block text-base font-normal text-gray-600">One-time cleaning</span>
+                  <span className="flex items-center gap-3"><QIcon name="clean" /><span>One visit<span className="block text-base font-normal text-gray-600">One-time cleaning</span></span></span>
                 </button>
               </div>
               <Nav canNext={!!cleanPlan} label="See my estimate" />
@@ -649,10 +628,19 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                     {repairPrice.priced.length > 0 ? (
                       <>
                         <p className="mt-1 text-3xl font-extrabold text-[#092e5e]">{range(repairPrice.lo * ONE_CALL, repairPrice.hi * ONE_CALL)}</p>
-                        <p className="text-base text-gray-600">One-call repair. Standard: {range(repairPrice.lo * STANDARD, repairPrice.hi * STANDARD)}.</p>
+                        <p className="text-base text-gray-600">One-call repair, ${ONE_CALL}/hr. Fixed in one visit.</p>
+                        <p className="mt-1 text-base text-gray-600">Standard: {range(repairPrice.lo * STANDARD, repairPrice.hi * STANDARD)} (${STANDARD}/hr).</p>
                       </>
                     ) : <p className="mt-1 text-xl font-bold text-[#092e5e]">Priced on site</p>}
-                    <p className="mt-2 text-base">{repairPrice.picked.filter((p) => p.id !== "moss").map((p) => p.label).join(", ")}</p>
+                    <ul className="mt-3 space-y-1 text-base">
+                      {repairPrice.priced.map((p) => (
+                        <li key={p.id} className="flex justify-between gap-3"><span className="flex items-center gap-2"><QIcon name={p.icon} className="h-6 w-6 flex-none" />{p.label}</span><span className="whitespace-nowrap text-gray-600">{p.hours![0]}-{p.hours![1]} hrs</span></li>
+                      ))}
+                      {repairPrice.unpriced.map((p) => (
+                        <li key={p.id} className="flex justify-between gap-3"><span className="flex items-center gap-2"><QIcon name={p.icon} className="h-6 w-6 flex-none" />{p.label}</span><span className="whitespace-nowrap text-gray-600">Priced on site</span></li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-sm text-gray-600">Materials included. 1-hr minimum, {CAP_HOURS}-hr max. Over a day? We go over options together.</p>
                     {notSure && <p className="mt-2 text-base text-gray-600">Fixes today&apos;s problem. Your roof keeps aging.</p>}
                   </div>
                 )}
@@ -662,8 +650,14 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                     <p className="mt-1 text-3xl font-extrabold text-[#092e5e]">{replaceRange ? range(replaceRange.low, replaceRange.high) : ""}</p>
                     {finance && replaceRange && <p className="text-base text-gray-600">or as low as {usd(Math.round(replaceRange.low / 60))}/mo, 0% for 60 months</p>}
                     <p className="mt-2 text-base">{shingle?.name.replace("CertainTeed ", "")}{size ? `, ${size.label.toLowerCase()} roof` : ""}</p>
-                    {ups.size > 0 && <p className="text-base">+ {UPGRADES.filter((u) => ups.has(u.id)).map((u) => u.name + (u.price ? "" : " (priced at assessment)")).join(", ")}</p>}
-                    {maintPkg && !notSure && <p className="mt-2 text-base">+ {maintPkg.name}: {usd(maintPkg.perYear - MAINT_DISCOUNT)}/yr (${MAINT_DISCOUNT} off)</p>}
+                    {ups.size > 0 && (
+                      <ul className="mt-2 space-y-1 text-base">
+                        {UPGRADES.filter((u) => ups.has(u.id)).map((u) => (
+                          <li key={u.id} className="flex justify-between gap-3"><span className="flex items-center gap-2"><QIcon name={u.icon} className="h-6 w-6 flex-none" />{u.name}</span><span className="whitespace-nowrap text-gray-600">{u.price ? `+${usd(u.price)}` : "Priced at assessment"}</span></li>
+                        ))}
+                      </ul>
+                    )}
+                    {maintPkg && !notSure && <p className="mt-2 text-base">+ {maintPkg.name}: <s className="text-gray-500">{usd(maintPkg.perYear)}</s> {usd(maintPkg.perYear - MAINT_DISCOUNT)}/yr (${MAINT_DISCOUNT} off)</p>}
                     {notSure && <p className="mt-2 text-base text-gray-600">New roof, new warranties, decades of life.</p>}
                   </div>
                 )}
@@ -672,6 +666,7 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
                     <p className="flex items-center gap-2 text-base font-bold text-[#c04520]"><QIcon name="clean" className="h-8 w-8" />Cleaning & maintenance</p>
                     <p className="mt-1 text-3xl font-extrabold text-[#092e5e]">{cleanPlan === "once" ? usd(cleanPkg.perVisit) : `${usd(cleanPkg.perYear)}/yr`}</p>
                     <p className="mt-2 text-base">{cleanPkg.name}, {cleanPlan === "once" ? "one visit" : "2 visits a year"}</p>
+                    {cleanPlan === "annual" && svc.has("replace") && <p className="mt-1 text-base font-semibold text-[#092e5e]">{usd(cleanPkg.perYear - MAINT_DISCOUNT)}/yr with a new roof (${MAINT_DISCOUNT} off)</p>}
                   </div>
                 )}
               </div>
