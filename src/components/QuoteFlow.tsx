@@ -147,7 +147,7 @@ export default function QuoteFlow() {
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intent, email: email.trim(), meet: intent === "book" ? meet : null, selection: sel, website: honey }),
+        body: JSON.stringify({ intent, email: intent === "email" ? email.trim() : "", meet: intent === "book" ? meet : null, selection: sel, website: honey }),
       });
       const data = await res.json().catch(() => ({}));
       if (data.test) { setSendState({ for: intent, status: "test" }); return "test"; }
@@ -651,29 +651,24 @@ export default function QuoteFlow() {
                 </button>
               </div>
               {meet && (
-                <form className="mt-6" onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!emailOk) return;
-                  const r = await sendQuote("book");
-                  if (r === "sent") window.location.href = COMPANY.bookingUrl;
-                }}>
-                  <label htmlFor="qf-book-email" className="text-lg font-bold text-[#092e5e]">Your email</label>
-                  <p className="text-base text-gray-600">We&apos;ll send your estimate and the video.</p>
-                  <Honeypot />
-                  <div className="mt-2">{emailInput("qf-book-email")}</div>
-                  <button type="submit" disabled={!emailOk || sendState?.status === "sending"}
-                    className="mt-4 flex w-full items-center justify-center gap-3 rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40] disabled:opacity-40">
+                <div className="mt-6">
+                  <button type="button" disabled={sendState?.status === "sending"} onClick={async () => {
+                    const r = await sendQuote("book");
+                    // Booking matters more than the note: go to the calendar unless this is the test page.
+                    if (r !== "test") window.location.href = COMPANY.bookingUrl;
+                  }}
+                    className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40] disabled:opacity-40">
                     <QIcon name="calendar" className="h-8 w-8" />{sendState?.for === "book" && sendState.status === "sending" ? "One sec..." : <>Pick a time &rarr;</>}
                   </button>
                   <div aria-live="polite">
-                    {sendState?.for === "book" && (sendState.status === "test" || sendState.status === "error") && (
+                    {sendState?.for === "book" && sendState.status === "test" && (
                       <div className="mt-3 text-center">
-                        <p className="text-base text-[#c04520]">{sendState.status === "test" ? "Test page: not sent or saved here yet." : sendState.msg}</p>
-                        <a href={COMPANY.bookingUrl} className="mt-2 inline-block text-lg font-bold text-[#092e5e] underline underline-offset-4">Go to the calendar anyway</a>
+                        <p className="text-base text-[#c04520]">Test page: your answer isn&apos;t saved here yet.</p>
+                        <a href={COMPANY.bookingUrl} className="mt-2 inline-block text-lg font-bold text-[#092e5e] underline underline-offset-4">Go to the calendar</a>
                       </div>
                     )}
                   </div>
-                </form>
+                </div>
               )}
               <div className="mt-5"><button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back to my estimate</button></div>
             </div>

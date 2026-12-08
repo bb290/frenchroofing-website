@@ -3,7 +3,9 @@ import { cleanSelection, computeQuote, VIDEO_URL } from "@/lib/quote";
 import { quoteEmailHtml, quoteEmailText } from "@/lib/quote-email";
 
 /*
-  Instant Estimate: "Email Quote" and "Book Roof Assessment" (Brittany, 2026-12-07).
+  Instant Estimate: "Email Quote" and "Book Roof Assessment" (Brittany, 2026-12-07). Book Roof Assessment sends no
+  email address: it saves the meet-onsite answer and quote, and the app adds them to the Housecall Pro booking that
+  arrives within 10 minutes (then fills in the email and address from Housecall Pro).
   The browser sends only its choices (ids) and an email. The quote is worked out again here from src/lib/quote.ts,
   so nothing the browser types ends up in the email except the visitor's own address.
   This route doesn't hold the Gmail or Notion keys: it hands the finished quote to the French Roofing App
@@ -38,10 +40,10 @@ export async function POST(req: Request) {
   // Honeypot: real visitors never fill this hidden field.
   if (typeof body.website === "string" && body.website.trim()) return NextResponse.json({ ok: true });
 
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!EMAIL_RE.test(email) || email.length > 200) return NextResponse.json({ error: "Check your email address." }, { status: 400 });
-
   const intent = body.intent === "book" ? "book" : "email";
+  // Book Roof Assessment asks no email before the calendar (Brittany, 2026-12-07): the app matches the booking by timing.
+  const email = intent === "email" && typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (intent === "email" && (!EMAIL_RE.test(email) || email.length > 200)) return NextResponse.json({ error: "Check your email address." }, { status: 400 });
   const meet = body.meet === "yes" || body.meet === "no" ? MEET[body.meet] : null;
   if (intent === "book" && !meet) return NextResponse.json({ error: "Pick yes or no first." }, { status: 400 });
 
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
   if (!url || !secret) return NextResponse.json({ ok: false, test: true });
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (limited(`ip:${ip}`, 20, 60 * 60 * 1000) || limited(`to:${email}`, 5, 60 * 60 * 1000)) {
+  if (limited(`ip:${ip}`, 20, 60 * 60 * 1000) || (email && limited(`to:${email}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many tries. Please try again later." }, { status: 429 });
   }
 
