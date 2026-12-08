@@ -173,6 +173,26 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M17 31l5 5 9-10" stroke={ORANGE} strokeWidth="3.5" fill="none" strokeLinecap="round" />
     </>
   ),
+  mail: (
+    <>
+      <rect x="4" y="11" width="40" height="27" rx="3" fill="#ffffff" stroke={NAVY} strokeWidth="3" />
+      <path d="M6 13l18 14 18-14" stroke={ORANGE} strokeWidth="3" fill="none" strokeLinejoin="round" />
+    </>
+  ),
+  meet: (
+    <>
+      <circle cx="16" cy="16" r="6" fill={NAVY} />
+      <path d="M5 40c0-8 5-13 11-13s11 5 11 13z" fill={NAVY} />
+      <circle cx="33" cy="17" r="5.5" fill={ORANGE} />
+      <path d="M23 40c0-7 4.5-12 10-12s10 5 10 12z" fill={ORANGE} />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M5 23L43 6 33 42 23 29z" fill={NAVY} />
+      <path d="M23 29l20-23" stroke={YELLOW} strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
   trees1: <><polygon points="4,40 20,24 36,40" fill={NAVY} /><g transform="translate(16 2)"><Tree x={24} /></g></>,
   trees2: <><polygon points="2,40 18,24 34,40" fill={NAVY} /><g transform="translate(6 2)"><Tree x={26} /><Tree x={38} /></g></>,
   trees3: <><polygon points="2,40 12,28 22,40" fill={NAVY} /><polygon points="10,40 24,22 38,40" fill={SLATE} /><g transform="translate(4 2)"><Tree x={20} /><Tree x={31} /><Tree x={41} /></g></>,

@@ -6,7 +6,8 @@
   price waits for the summary at the end; repair prices are
   ranges pending inspection ($180/hr one-call repair, $250/hr otherwise, materials included, 1-hr minimum, 6-hr
   cap); only 3 upgrades (ridge vent, metal valley, gutters); $500 off annual maintenance with a new roof; financing
-  is ask-first; the ending is "book the assessment" or "watch the video".
+  is ask-first; the ending is two side-by-side options, Book Roof Assessment (asks "meet onsite?" first, then the
+  Housecall Pro calendar) or Email Quote, with the Next Steps video under them (click to play, no autoplay).
   Replacement pricing is the live estimator's math: squares x $500 x shingle x shape, -15%/+15%, plus flat add-ons.
 */
 
@@ -15,6 +16,7 @@ import { COMPANY } from "@/lib/constants";
 import VentDiagram from "./VentDiagram";
 import { HouseIcon, QIcon, RoofShapeIcon } from "./QuoteIcons";
 import FAQS from "@/data/quote-flow-faqs.json";
+import { quoteEmailHtml, type QuoteSection } from "@/lib/quote-email";
 
 type Svc = "repair" | "replace" | "clean";
 type StepId =
@@ -22,13 +24,18 @@ type StepId =
   | "r-problem" | "r-learn" | "r-age" | "r-decide"
   | "p-size" | "p-shingles" | "p-upgrades" | "p-warranty" | "p-maint" | "p-finance"
   | "c-roof" | "c-learn" | "c-pick"
-  | "summary" | "video";
+  | "summary" | "book";
 
 const ONE_CALL = 180;
 const STANDARD = 250;
 const CAP_HOURS = 6;
 const MAINT_DISCOUNT = 500;
 const BASE_PRICE_PER_SQUARE = 500;
+// Placeholder until Brittany records the Next Steps voiceover video (currently the "Meet the crew" video).
+const VIDEO_ID = "0hqL0UgHZUI";
+const VIDEO_START = 32;
+const VIDEO_TITLE = "Next Steps: Roof Assessment & Finalized Estimate";
+const VIDEO_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}&t=${VIDEO_START}s`;
 
 // Hours: Brittany, 2026-12-07. Tips: short facts from the site's own guides (no links out).
 const PROBLEMS = [
@@ -151,6 +158,32 @@ const range = (a: number, b: number) => (a === b ? usd(a) : `${usd(a)}-${usd(b)}
 const STOP = new Set("a an the is are do does did i my me we you your our it its of to in on for and or how what when why can will be with if this that there any much long get have has should would at by from about".split(" "));
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
 
+function NextStepsVideo() {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div>
+      <p className="flex items-center gap-2 text-xl font-bold text-[#092e5e]">{VIDEO_TITLE}</p>
+      <div className="mt-3 aspect-video overflow-hidden rounded-xl bg-black">
+        {playing ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?start=${VIDEO_START}&rel=0&playsinline=1&autoplay=1`} title={VIDEO_TITLE} className="h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${VIDEO_TITLE}`}
+            className="group relative block h-full w-full focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffbd59]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} alt="" className="h-full w-full object-cover opacity-80" />
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#ffbd59] shadow-lg transition-transform group-hover:scale-110">
+                <svg viewBox="0 0 24 24" className="ml-1 h-9 w-9 text-[#092e5e]" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Check() {
   return (
     <svg className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-700" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" aria-hidden="true">
@@ -184,6 +217,11 @@ export default function QuoteFlow() {
   const [askOpen, setAskOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState(false);
+  // ending
+  const [meet, setMeet] = useState<"yes" | "no" | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
 
   const offerReplace = svc.has("repair") && !svc.has("replace") && age === "20+ yrs";
 
@@ -199,10 +237,10 @@ export default function QuoteFlow() {
     return f;
   }, [svc, offerReplace, step, notSure]);
 
-  const idx = step === "video" ? flow.length - 1 : flow.indexOf(step);
+  const idx = step === "book" ? flow.length - 1 : flow.indexOf(step);
   const next = () => setStep(flow[Math.min(idx + 1, flow.length - 1)]);
   const back = () => {
-    if (step === "video") return setStep("summary");
+    if (step === "book") return setStep("summary");
     if (step === "p-upgrades" && upIdx > 0) return setUpIdx(upIdx - 1);
     setStep(flow[Math.max(idx - 1, 0)]);
   };
@@ -240,6 +278,50 @@ export default function QuoteFlow() {
   const replaceRange = shingle ? roofRange(shingle.multiplier) : null;
   const maintPkg = PACKAGES.find((p) => p.id === maint);
   const cleanPkg = PACKAGES.find((p) => p.id === pkgId);
+
+  // ── the quote as plain sections (for the email) ──
+  const quoteSections = useMemo<QuoteSection[]>(() => {
+    const out: QuoteSection[] = [];
+    if (svc.has("repair")) {
+      const hasPrice = repairPrice.priced.length > 0;
+      out.push({
+        title: "Repair",
+        price: hasPrice ? range(repairPrice.lo * ONE_CALL, repairPrice.hi * ONE_CALL) : "Priced on site",
+        notes: hasPrice ? [`One-call repair, $${ONE_CALL}/hr. Standard: ${range(repairPrice.lo * STANDARD, repairPrice.hi * STANDARD)} ($${STANDARD}/hr).`, `Materials included. 1-hr minimum, ${CAP_HOURS}-hr max.`] : [],
+        items: [
+          ...repairPrice.priced.map((p) => ({ label: p.label, value: `${p.hours![0]}-${p.hours![1]} hrs` })),
+          ...repairPrice.unpriced.map((p) => ({ label: p.label, value: "Priced on site" })),
+        ],
+      });
+    }
+    if (svc.has("replace") && replaceRange && shingle) {
+      out.push({
+        title: "Replacement",
+        price: range(replaceRange.low, replaceRange.high),
+        notes: [
+          `${shingle.name}${size ? `, ${size.label.toLowerCase()} roof` : ""}`,
+          ...(finance ? [`Or as low as ${usd(Math.round(replaceRange.low / 60))}/mo, 0% for 60 months`] : []),
+        ],
+        items: [
+          ...UPGRADES.filter((u) => ups.has(u.id)).map((u) => ({ label: u.name, value: u.price ? `+${usd(u.price)}` : "Priced at assessment" })),
+          ...(maintPkg && !notSure ? [{ label: `${maintPkg.name} ($${MAINT_DISCOUNT} off)`, value: `${usd(maintPkg.perYear - MAINT_DISCOUNT)}/yr` }] : []),
+        ],
+      });
+    }
+    if (svc.has("clean") && cleanPkg) {
+      out.push({
+        title: "Cleaning & maintenance",
+        price: cleanPlan === "once" ? usd(cleanPkg.perVisit) : `${usd(cleanPkg.perYear)}/yr`,
+        notes: [
+          `${cleanPkg.name}, ${cleanPlan === "once" ? "one visit" : "2 visits a year"}`,
+          ...(cleanPlan === "annual" && svc.has("replace") ? [`${usd(cleanPkg.perYear - MAINT_DISCOUNT)}/yr with a new roof ($${MAINT_DISCOUNT} off)`] : []),
+        ],
+        items: [],
+      });
+    }
+    return out;
+  }, [svc, repairPrice, replaceRange, shingle, size, finance, ups, maintPkg, notSure, cleanPkg, cleanPlan]);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   // ── ask a question ──
   const matches = useMemo(() => {
@@ -333,7 +415,7 @@ export default function QuoteFlow() {
           </div>
         )}
 
-        {step !== "summary" && step !== "video" && (
+        {step !== "summary" && step !== "book" && (
           <div className="px-6 pt-5 sm:px-8" aria-hidden="true">
             <div className="h-2 overflow-hidden rounded-full bg-gray-200">
               <div className="h-full rounded-full bg-[#d85024] transition-all" style={{ width: `${Math.round(((idx + 1) / flow.length) * 100)}%` }} />
@@ -670,11 +752,37 @@ export default function QuoteFlow() {
                   </div>
                 )}
               </div>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <a href={COMPANY.bookingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40]">Book my free roof assessment</a>
-                <button type="button" onClick={() => setStep("video")} className="rounded-lg border-2 border-[#092e5e] px-6 py-5 text-xl font-bold text-[#092e5e] hover:bg-[#092e5e] hover:text-white">Watch the video</button>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                <button type="button" onClick={() => setStep("book")}
+                  className="flex items-center gap-4 rounded-xl bg-[#ffbd59] p-5 text-left hover:bg-[#f0ad40] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#d85024]">
+                  <QIcon name="calendar" className="h-12 w-12" />
+                  <span><span className="block text-xl font-bold text-[#092e5e]">Book Roof Assessment</span><span className="block text-base text-[#092e5e]/80">Free. Pick a time.</span></span>
+                </button>
+                <button type="button" onClick={() => setEmailOpen(!emailOpen)} aria-expanded={emailOpen}
+                  className={`flex items-center gap-4 rounded-xl border-2 border-[#092e5e] p-5 text-left focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#d85024] ${emailOpen ? "bg-[#092e5e]/5" : "bg-white hover:bg-[#092e5e]/5"}`}>
+                  <QIcon name="mail" className="h-12 w-12" />
+                  <span><span className="block text-xl font-bold text-[#092e5e]">Email Quote</span><span className="block text-base text-gray-600">Send it to your inbox.</span></span>
+                </button>
               </div>
-              <p className="mt-3 text-center text-base text-gray-600">Booked? We&apos;ll email this summary and the video.</p>
+              {emailOpen && (
+                <form className="mt-4 rounded-xl bg-[#f5f1ea] p-5" onSubmit={(e) => { e.preventDefault(); if (emailOk) setEmailSent(true); }}>
+                  <label htmlFor="qf-email" className="text-lg font-bold text-[#092e5e]">Your email</label>
+                  <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+                    <input id="qf-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailSent(false); }}
+                      placeholder="you@example.com" className="min-h-12 flex-1 rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-lg focus:border-[#092e5e] focus:outline-none" />
+                    <button type="submit" disabled={!emailOk} className="flex items-center justify-center gap-2 rounded-lg bg-[#092e5e] px-6 py-3 text-lg font-bold text-white disabled:opacity-40">
+                      <QIcon name="send" className="h-6 w-6 [&_path:first-child]:fill-white" />Send my quote
+                    </button>
+                  </div>
+                  {emailSent && (
+                    <div className="mt-4" aria-live="polite">
+                      <p className="text-base text-[#c04520]">Test page: not sent or saved. Live, this email goes to {email.trim()} and the address is saved for the team. Preview:</p>
+                      <iframe title="Email preview" srcDoc={quoteEmailHtml(quoteSections, { videoUrl: VIDEO_URL })} className="mt-3 h-[560px] w-full rounded-lg border border-gray-300 bg-white" />
+                    </div>
+                  )}
+                </form>
+              )}
+              <div className="mt-8"><NextStepsVideo /></div>
               <div className="mt-6 flex justify-between">
                 <button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back</button>
                 <button type="button" onClick={() => window.location.reload()} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] underline underline-offset-4 hover:bg-gray-100">Start over</button>
@@ -682,14 +790,26 @@ export default function QuoteFlow() {
             </div>
           )}
 
-          {step === "video" && (
+          {step === "book" && (
             <div>
-              <H>Meet French Roofing</H>
-              <div className="mt-5 aspect-video overflow-hidden rounded-xl bg-black">
-                <iframe src="https://www.youtube-nocookie.com/embed/0hqL0UgHZUI?start=32&rel=0&playsinline=1" title="Meet French Roofing" className="h-full w-full"
-                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+              <div className="flex items-center gap-3"><QIcon name="meet" className="h-12 w-12" /><H>Would you like to meet onsite?</H></div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <button type="button" aria-pressed={meet === "yes"} className={opt(meet === "yes")} onClick={() => setMeet("yes")}>
+                  Yes please<span className="block text-base font-normal text-gray-600">I&apos;d like to discuss options</span>
+                </button>
+                <button type="button" aria-pressed={meet === "no"} className={opt(meet === "no")} onClick={() => setMeet("no")}>
+                  Not really<span className="block text-base font-normal text-gray-600">Just send the finalized estimate</span>
+                </button>
               </div>
-              <a href={COMPANY.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-center rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40]">Book my free roof assessment</a>
+              {meet && (
+                <>
+                  <a href={COMPANY.bookingUrl} target="_blank" rel="noopener noreferrer"
+                    className="mt-6 flex items-center justify-center gap-3 rounded-lg bg-[#ffbd59] px-6 py-5 text-center text-xl font-bold text-[#092e5e] hover:bg-[#f0ad40]">
+                    <QIcon name="calendar" className="h-8 w-8" />Pick a time &rarr;
+                  </a>
+                  <p className="mt-2 text-center text-base text-[#c04520]">Test page: this answer isn&apos;t passed to Housecall Pro yet.</p>
+                </>
+              )}
               <div className="mt-5"><button type="button" onClick={back} className="rounded-lg px-3 py-2 text-lg font-medium text-[#092e5e] hover:bg-gray-100">&larr; Back to my estimate</button></div>
             </div>
           )}
