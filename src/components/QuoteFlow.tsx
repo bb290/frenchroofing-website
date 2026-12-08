@@ -368,7 +368,7 @@ export default function QuoteFlow({ explainers }: { explainers: Record<string, E
               <H>A little about your roof</H>
               <Group label="How old is it?" items={AGES} value={age} set={setAge} />
               <Group label="How urgent?" items={URGENCY} value={urgent} set={setUrgent} />
-              {urgent === "Leaking now" && <p className="mt-4 rounded-lg bg-[#ffbd59]/25 p-3 text-base text-[#092e5e]">Leaking now? Book below and say so. We prioritize active leaks.</p>}
+              {urgent === "Leaking now" && <p className="mt-4 rounded-lg bg-[#ffbd59]/25 p-3 text-base text-[#092e5e]">Leaking now? Book below and tell us.</p>}
               <Nav canNext={!!age && !!urgent} />
             </div>
           )}
