@@ -309,7 +309,7 @@ export default function MaintenancePage() {
       <FAQSection title="Maintenance Program FAQs" faqs={faqs} />
 
       {/* ── Related guides ── */}
-      <RelatedGuides slugs={["oregon-roof-care-calendar", "roof-cleaning-vs-maintenance-plan", "clogged-gutters-roof-damage"]} />
+      <RelatedGuides slugs={["oregon-roof-care-calendar", "how-often-clean-roof-oregon", "clogged-gutters-roof-damage"]} />
 
       {/* ── CTA ── */}
       <CTABanner

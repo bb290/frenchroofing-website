@@ -100,7 +100,7 @@ export const mossCareGuides: Guide[] = [
         heading: "The easiest version: put it on a schedule",
         paragraphs: [
           "Most of our maintenance customers got tired of thinking about their roof every fall. Our [recurring maintenance program](/services/maintenance) handles it: two visits a year, timed around Oregon's seasons, covering debris removal, gutter clearing, moss prevention treatment, and an inspection every visit.",
-          "It's the same logic as changing the oil in your truck. Small, boring, regular maintenance is what keeps you from the big expensive day. If you'd rather weigh it against one-off cleanings, we did that math here: [one-time cleaning vs a maintenance plan](/guides/roof-cleaning-vs-maintenance-plan).",
+          "It's the same logic as changing the oil in your truck. Small, boring, regular maintenance is what keeps you from the big expensive day.",
         ],
       },
     ],
@@ -637,82 +637,6 @@ export const mossCareGuides: Guide[] = [
     ],
     ogPhoto: "/images/old-discolored-singles-active-leak-failing-flashing-time-for.jpg",
     cta: CLEANING_CTA,
-    datePublished: "2026-06-06",
-  },
-
-  {
-    slug: "roof-cleaning-vs-maintenance-plan",
-    clusterId: "moss-care",
-    title: "One-Time Roof Cleaning vs a Maintenance Plan: The Real Math",
-    description:
-      "When a single roof cleaning makes sense, when a recurring maintenance plan wins, and how to think about the cost over the life of an Oregon roof.",
-    shortTitle: "Cleaning vs maintenance plan",
-    intro: [
-      "Some roofs need a cleaning. Some roofs need a habit. The honest answer to 'should I just book a one-time cleaning or sign up for a plan' depends on your trees, your roof's age, and how much you enjoy thinking about your gutters in October (our guess: not much).",
-      "Here's how we'd walk a neighbor through the decision.",
-    ],
-    sections: [
-      {
-        heading: "What you get either way",
-        paragraphs: [
-          "First, the overlap. Whether it's a one-time visit or a plan visit, a proper cleaning includes debris removal from the roof and valleys, gutter and downspout clearing, moss treatment, and eyes on your roof from people who know what trouble looks like. What a one-time cleaning costs ranges with how long it's been since the last one, how many trees surround the home, and the size and complexity of the roof.",
-          "The difference isn't the work. It's the timing, the consistency, and the price per visit.",
-        ],
-      },
-      {
-        heading: "When a one-time cleaning is the right call",
-        paragraphs: ["A standalone cleaning makes sense when:"],
-        bullets: [
-          "Your roof has good sun exposure and light tree cover, and stays mostly clean on its own",
-          "You're catching up after a few skipped years and want to see where things stand",
-          "You're prepping the house for sale and want the roof looking its best",
-          "You honestly enjoy handling the routine yourself and just want a pro reset every few years",
-        ],
-      },
-      {
-        heading: "When the maintenance plan wins",
-        paragraphs: [
-          "Our [maintenance program](/services/maintenance) is two scheduled visits a year, spring and fall, with debris removal, gutter clearing, moss prevention treatment, cleanup, and an inspection every visit. The plan wins when:",
-        ],
-        bullets: [
-          "Your home sits under real tree cover. One cleaning a year loses to Doug firs; the fall visit before the rains is the one that saves roofs.",
-          "Your roof is past its tenth birthday. Twice-yearly inspections catch the small stuff (a cracked boot, lifted flashing) while it's still a cheap fix.",
-          "You want the per-visit price below one-off rates, and the scheduling handled for you.",
-          "You'd rather never think about this again. The plan exists because most people forget the fall cleaning exactly once.",
-        ],
-      },
-      {
-        heading: "The math over a roof's life",
-        paragraphs: [
-          "Here's the frame that matters: a replacement in our area runs $8,000 to $25,000 or more. Consistent maintenance is what pushes that date out. If a couple hundred dollars a visit buys your roof even two or three extra years of life, the plan has paid for itself several times over, before counting the repairs it prevented.",
-          "It's the oil change logic. Nobody ever saved money by skipping them.",
-          "Still weighing it? Start with [how often your specific roof needs cleaning](/guides/how-often-clean-roof-oregon), or just book a [free assessment](/services/roof-cleaning) and we'll tell you which side of the math your roof is on.",
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: "Is there a contract or commitment on the maintenance plan?",
-        answer:
-          "No fine print, no trap. It's a standing schedule you can adjust or stop. We keep customers by doing good work, not by locking doors.",
-      },
-      {
-        question: "Which package level do I need?",
-        answer:
-          "It depends on roof pitch, complexity, and tree cover. A simple ranch with a clear yard sits at the basic level; a steep roof under big firs with valleys and dormers needs more. Book a free inspection and we'll recommend the right fit, not the biggest one.",
-      },
-      {
-        question: "Can I switch from a one-time cleaning to the plan later?",
-        answer:
-          "Anytime. Plenty of customers start with a single cleaning to see how we work, then move to the schedule. The first cleaning's assessment gives us everything we need to set the plan up right.",
-      },
-    ],
-    ogPhoto: "/images/crew-tearing-off-roof.jpeg",
-    cta: {
-      headline: "Want Your Roof on Autopilot?",
-      description:
-        "Schedule a FREE roof assessment and we'll recommend the right care rhythm for your home. Honest advice either way.",
-    },
     datePublished: "2026-06-06",
   },
 ];

@@ -264,7 +264,7 @@ export default function RoofCleaningPage() {
       />
 
       {/* ── Related guides ── */}
-      <RelatedGuides slugs={["moss-on-roof-oregon", "how-often-clean-roof-oregon", "why-we-never-pressure-wash-roofs", "roof-cleaning-vs-maintenance-plan"]} />
+      <RelatedGuides slugs={["moss-on-roof-oregon", "how-often-clean-roof-oregon", "why-we-never-pressure-wash-roofs"]} />
 
       {/* ── CTA ── */}
       <CTABanner

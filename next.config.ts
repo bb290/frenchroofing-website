@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   // roof-replacement is the closest content match for the old city pages.
   async redirects() {
     return [
+      // Retired 2026-12-07 (Brittany): cleaning and maintenance are the same service, never "versus".
+      {
+        source: "/guides/roof-cleaning-vs-maintenance-plan",
+        destination: "/services/maintenance",
+        permanent: true,
+      },
       {
         source: "/service-areas",
         destination: "/services",
