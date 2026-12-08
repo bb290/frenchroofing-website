@@ -1,0 +1,212 @@
+[
+ {
+  "q": "How accurate is the online roof estimate?",
+  "a": "Our online estimator gives you a ballpark range based on home size, material choice, and roof complexity. Actual pricing depends on tear-off layers, decking condition, flashing, vents, and other on-site factors. Think of it as a starting point - your free in-person assessment will give you an exact number.",
+  "from": "estimate"
+ },
+ {
+  "q": "Why does roofing material matter for price?",
+  "a": "Different materials have very different costs, lifespans, and warranties. 3-tab shingles are the most affordable. Architectural shingles are the most popular (and our standard), and most new architectural roofs last 22 to 25 years, longer with regular maintenance. Premium shingles like CertainTeed Presidential use higher-quality materials and can last up to 50 years. Standing seam metal also costs more upfront and is built to last longer.",
+  "from": "estimate"
+ },
+ {
+  "q": "What makes a roof 'complex' vs 'standard'?",
+  "a": "A standard roof is a simple layout with a walkable pitch and few penetrations. Complexity increases with steeper pitches, multiple roof levels, dormers, valleys, skylights, chimneys, and tight access areas. More complex roofs require more labor time, safety equipment, and careful flashing work.",
+  "from": "estimate"
+ },
+ {
+  "q": "Does French Roofing offer financing for roof replacement?",
+  "a": "Yes. We partner with Enhancify to offer flexible financing with 0% interest options. You can pre-qualify with a no-impact credit check. Monthly payments can make a full roof replacement very manageable.",
+  "from": "estimate"
+ },
+ {
+  "q": "How long is French Roofing’s workmanship warranty?",
+  "a": "Every French Roofing installation comes with a workmanship warranty at no extra cost: 5 years on our 30-year shingle systems and 10 years on our 50-year shingle systems. It covers any installation-related issue. If we made an error, we come back and fix it at no cost to you. Your exact term is written into your project contract.",
+  "from": "warranties"
+ },
+ {
+  "q": "What does the CertainTeed manufacturer warranty cover?",
+  "a": "CertainTeed’s manufacturer warranty covers defects in the roofing materials themselves. Most of our roofs use CertainTeed Landmark shingles, which carry a 30-year manufacturer warranty against material defects; 50-year shingle systems run longer. Because French Roofing is CertainTeed Certified, you can also register for extended CertainTeed coverage that lengthens the term and can include labor costs for material defects.",
+  "from": "warranties"
+ },
+ {
+  "q": "Will my warranty be voided if I don’t maintain my roof?",
+  "a": "Yes. Both manufacturer and workmanship warranties require that you maintain your roof in reasonable condition. That means keeping gutters clean, addressing moss, and not making unauthorized modifications. Check out the French Roofing Maintenance Program to ensure peace of mind.",
+  "from": "warranties"
+ },
+ {
+  "q": "Does my warranty transfer if I sell my home?",
+  "a": "Yes, one time. Just let us know who the new owner is, and we'll issue the warranty to them. And be sure to pass your maintenance records along to the new owner too!",
+  "from": "warranties"
+ },
+ {
+  "q": "What should I do if I notice a problem with my roof?",
+  "a": "Schedule a roof assessment ASAP via our website. Don’t wait, don’t try to fix it yourself, and don’t hire someone else to patch it (that can actually void your warranty). We’ll send someone out to inspect, determine whether it’s a warranty issue, and make a recommendation from there.",
+  "from": "warranties"
+ },
+ {
+  "q": "How often do you come out for the maintenance program?",
+  "a": "Twice a year. We time visits around the seasons that matter most in Oregon - typically once in spring (after the wet season) and once in fall (before it starts again). This keeps your roof in top shape year-round.",
+  "from": "maintenance"
+ },
+ {
+  "q": "How do I know which package is right for my home?",
+  "a": "It depends on your roof's pitch, complexity, and how many trees are nearby. A simple ranch with a clear yard is usually Clean Care. A home surrounded by Doug firs with valleys and dormers is more like Clean Preserve. Not sure? Book a free inspection and we'll recommend the right fit.",
+  "from": "maintenance"
+ },
+ {
+  "q": "Can I do a one-time cleaning instead of the annual program?",
+  "a": "Absolutely. We offer one-time roof cleaning too. But the annual program saves you money per visit and keeps your roof on a consistent schedule - which is how you get the longest life out of your shingles.",
+  "from": "maintenance"
+ },
+ {
+  "q": "Does regular maintenance really extend my roof's life?",
+  "a": "Yes - significantly. Moss, debris buildup, and clogged gutters are the top causes of premature roof failure in Oregon. Staying ahead of them with regular maintenance can add years to your roof's lifespan and help you avoid costly repairs down the road.",
+  "from": "maintenance"
+ },
+ {
+  "q": "Is the maintenance program paid monthly or annually?",
+  "a": "Annual pricing is paid once per year and includes both visits. This gives you the best per-visit rate. It's a simple twice-a-year service agreement: no hidden fees, no surprise charges.",
+  "from": "maintenance"
+ },
+ {
+  "q": "What if you find a problem during the inspection?",
+  "a": "We'll let you know right away with photos and an honest recommendation. If it's something small, we may be able to address it on the spot. If it needs more attention, we'll give you a clear estimate - no pressure, no upsell. That's the whole point of catching things early.",
+  "from": "maintenance"
+ },
+ {
+  "q": "How often should I have my roof cleaned in Oregon?",
+  "a": "Around Damascus, Clackamas, and Happy Valley, we recommend a roof cleaning at least once a year - ideally in late spring or early fall. If your home is surrounded by trees or sits on the north side of a hill, twice a year is even better. Moss and debris build up fast in our climate.",
+  "from": "roof-cleaning"
+ },
+ {
+  "q": "Does moss actually damage my roof?",
+  "a": "Yes. Moss holds moisture against your shingles, which accelerates wear and can lift shingle edges over time. Left unchecked, it shortens your roof's lifespan and can lead to leaks. Regular cleaning is one of the most cost-effective ways to protect your investment.",
+  "from": "roof-cleaning"
+ },
+ {
+  "q": "Do you offer recurring roof maintenance plans?",
+  "a": "We do. We offer both one-time cleanings and recurring maintenance schedules. A lot of our homeowners set up annual or semi-annual visits so they never have to think about it.",
+  "from": "roof-cleaning"
+ },
+ {
+  "q": "Will pressure washing damage my shingles?",
+  "a": "It can - that's why we don't use high-pressure washing on asphalt shingles. We use low-pressure methods and treatments that are effective on moss and algae without stripping granules or voiding your warranty.",
+  "from": "roof-cleaning"
+ },
+ {
+  "q": "How much does roof cleaning cost?",
+  "a": "It ranges based on how long it's been since the last cleaning, how many trees surround your home, and the size and complexity of your roof. We provide a clear quote before we start. For homes that need both cleaning and minor repairs, we can bundle the work and save you a trip.",
+  "from": "roof-cleaning"
+ },
+ {
+  "q": "How do I know if my roof needs repair or full replacement?",
+  "a": "If your roof is under 15 years old with isolated damage - a few missing shingles, a small leak, cracked flashing - repair is usually the smart move. If it's 20+ years old with widespread issues, a replacement is often more cost-effective. We'll give you an honest recommendation during your free assessment.",
+  "from": "roof-repair"
+ },
+ {
+  "q": "How quickly can you fix a roof leak in Damascus, Clackamas, or Happy Valley?",
+  "a": "For active leaks and emergency situations, we prioritize getting to you as fast as possible - often within a day or two. For non-emergency repairs, we typically schedule within the week. Oregon weather can be unpredictable, so if your roof is leaking, don't wait - book online and we'll get to you fast.",
+  "from": "roof-repair"
+ },
+ {
+  "q": "Do you repair storm damage and work with insurance?",
+  "a": "Yes. We handle storm damage repairs regularly for homeowners across Clackamas County. We document the damage thoroughly with photos, which helps if you need to file an insurance claim. We're happy to work with your adjuster.",
+  "from": "roof-repair"
+ },
+ {
+  "q": "How much does a roof repair cost?",
+  "a": "Roof repairs can range from a few hundred dollars for minor fixes to several thousand for more extensive damage. It depends on the type and scope of the issue. We provide a clear, written estimate before any work begins - and financing through Enhancify is available for larger repairs.",
+  "from": "roof-repair"
+ },
+ {
+  "q": "Is it worth repairing an old roof?",
+  "a": "It depends. If the repair addresses an isolated problem and buys you several more years, it's usually worth it. If you're patching the same roof every season, replacement might save you money in the long run. We'll be straight with you about which option makes sense for your situation.",
+  "from": "roof-repair"
+ },
+ {
+  "q": "How much does a roof replacement cost in Damascus, Clackamas, or Happy Valley?",
+  "a": "Most residential roof replacements in our area range from $8,000 to $25,000+, depending on roof size, pitch, material choice, and complexity. We provide free, detailed estimates so you know exactly what to expect - and we offer 0% financing through Enhancify to make it manageable.",
+  "from": "roof-replacement"
+ },
+ {
+  "q": "How long does a full roof replacement take?",
+  "a": "Most homes take 1 to 3 days from tear-off to final cleanup, depending on the size and complexity of the roof. We tear off and dry in section by section, so your home is never left open to the weather, and we roof right through Oregon winters.",
+  "from": "roof-replacement"
+ },
+ {
+  "q": "What roofing materials do you use?",
+  "a": "We primarily install CertainTeed shingles - we're a CertainTeed Certified contractor, which means our installations meet the highest manufacturer standards. We also work with other premium brands based on your needs and budget.",
+  "from": "roof-replacement"
+ },
+ {
+  "q": "Does a roof replacement require a permit in Oregon?",
+  "a": "Most re-roofs in Oregon don't require a permit. That means less paperwork and no delays, so we can get your project started and completed faster. If your project does need one, we'll let you know. We still follow all manufacturer specs and industry best practices on every install.",
+  "from": "roof-replacement"
+ },
+ {
+  "q": "Does French Roofing offer a warranty on roof replacements?",
+  "a": "Absolutely. Every replacement comes with our workmanship warranty: 5 years on 30-year roofs and 10 years on 50-year roofs. You also get the manufacturer's shingle warranty, and a premium 50-year system extends that coverage. We'll walk you through your options during the estimate.",
+  "from": "roof-replacement"
+ },
+ {
+  "q": "How much does a roof inspection cost in Damascus, Clackamas, or Happy Valley?",
+  "a": "Our roof inspections are always free - no strings attached. We believe every homeowner deserves to know the condition of their roof without worrying about a bill. Book online and we'll get you on the schedule.",
+  "from": "roof-inspections"
+ },
+ {
+  "q": "When should I get a roof inspection?",
+  "a": "We recommend an inspection if your roof is 10+ years old, after a major storm, before buying or selling a home, or if you notice any signs of damage inside (water stains, daylight in the attic). Annual inspections are a smart move in Oregon's climate.",
+  "from": "roof-inspections"
+ },
+ {
+  "q": "What do you look for during a roof inspection?",
+  "a": "We check the full system: shingles, flashing, vents, ridge caps, valleys, gutters, drip edge, and the attic space when accessible. We look for wear, damage, moss growth, moisture intrusion, ventilation issues, and anything that could become a problem. You don't need to be home. Everything is documented with photos, and you get a full report and estimate, usually within 24 hours (48 at most).",
+  "from": "roof-inspections"
+ },
+ {
+  "q": "Can you do a roof inspection for a home I'm buying?",
+  "a": "Absolutely. Pre-purchase roof inspections are one of our most common requests across Clackamas County. We give you an honest assessment of the roof's condition and remaining life so you can negotiate with confidence. Already have a home inspection report? Email it to team@frenchexteriors.com, and we'll review the roof items and let you know if we need to come out.",
+  "from": "roof-inspections"
+ },
+ {
+  "q": "Will you find problems even if there's no visible leak?",
+  "a": "Yes - that's the whole point. Many roof issues are invisible from the ground. Cracked flashing, lifted shingles, clogged valleys, and attic moisture don't always cause an obvious leak right away, but they will eventually. An inspection catches these early.",
+  "from": "roof-inspections"
+ },
+ {
+  "q": "Does applying for financing affect my credit score?",
+  "a": "No. Pre-qualification through Enhancify uses a soft credit pull, which has no impact on your credit score. A hard inquiry only happens if you choose to move forward with a specific plan.",
+  "from": "financing"
+ },
+ {
+  "q": "What financing plans are available?",
+  "a": "Enhancify offers multiple plans including 0% interest options, low monthly payment plans, and extended terms. The exact offers depend on your credit profile, but most homeowners find a plan that fits their budget.",
+  "from": "financing"
+ },
+ {
+  "q": "How much can I finance?",
+  "a": "Financing amounts vary based on your credit profile and the scope of your project. Most residential roof replacements fall between $8,000 and $25,000. We'll help you understand your options during your free assessment.",
+  "from": "financing"
+ },
+ {
+  "q": "Can I pay off my financing early?",
+  "a": "Yes. Enhancify plans typically have no prepayment penalties, so you can pay off your balance early without extra fees. Check your specific plan terms for details.",
+  "from": "financing"
+ },
+ {
+  "q": "Do I need to apply before scheduling my roof assessment?",
+  "a": "Nope! You can schedule your free roof assessment first and apply for financing after you've received your estimate. Many homeowners prefer to know the cost before exploring payment options.",
+  "from": "financing"
+ },
+ {
+  "q": "What if I'm not approved?",
+  "a": "If you're not approved through Enhancify, we're happy to discuss other options. We believe every homeowner deserves a solid roof, and we'll work with you to find a path forward.",
+  "from": "financing"
+ },
+ {
+  "q": "How do I apply for financing?",
+  "a": "You can apply directly through our Enhancify partner page at enhancify.com/french-roofing. The application takes just a few minutes and starts with a soft credit pull that won't affect your score. Once you see your options, pick the plan that works for you and we'll get your project scheduled.",
+  "from": "financing"
+ }
+]
