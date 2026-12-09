@@ -1,0 +1,23 @@
+{
+  "post_id": "2026-12-09-google-update-roof-repair-estacada-2026-10",
+  "title": "Google update: Shingle Repair in Estacada",
+  "cal_label": "Google update: Estacada",
+  "client": "french-roofing",
+  "pillar": "google-update",
+  "kind": "google-update",
+  "project_slug": "roof-repair-estacada-2026-10",
+  "link": "https://frenchroofing.com/past-projects/roof-repair-estacada-2026-10",
+  "image": "og.png",
+  "image_url": "https://hk8cia1t81ogthgb.public.blob.vercel-storage.com/social/google-update/2026-12-09-google-update-roof-repair-estacada-2026-10.png",
+  "rendered": true,
+  "notes": "Made by scripts/gbp-update.ts on 2026-12-09: the weekly Google-only update (Brittany, 2026-12-07).",
+  "platforms": {
+    "gmb": {
+      "status": "ready",
+      "scheduled_for": "2026-12-24T10:08:00",
+      "timezone": "America/Los_Angeles",
+      "metricool_id": null,
+      "published_id": null
+    }
+  }
+}

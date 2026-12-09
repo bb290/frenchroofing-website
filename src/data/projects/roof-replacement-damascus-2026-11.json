@@ -1,0 +1,49 @@
+{
+  "slug": "roof-replacement-damascus-2026-11",
+  "status": "draft",
+  "service": "roof-replacement",
+  "title": "Roof Replacement in Damascus, OR",
+  "city": "Damascus",
+  "state": "OR",
+  "completed": "2026-11",
+  "material": "CertainTeed Landmark",
+  "roofType": "Architectural asphalt shingle",
+  "summary": "In November 2026, French Roofing replaced the roof on a home in Damascus, OR. The old shingles came off, new underlayment went down over the roof deck, and the crew installed new CertainTeed Landmark architectural shingles with new ridge cap and new roof vents along the ridge.",
+  "scope": [
+    "Removed the old shingles",
+    "Installed new underlayment over the roof deck",
+    "Installed new CertainTeed Landmark architectural shingles",
+    "New ridge cap and new roof vents along the ridge"
+  ],
+  "photos": [
+    {
+      "src": "/images/projects/roof-replacement-damascus-2026-11/01.webp",
+      "alt": "Finished roof with new dark gray CertainTeed Landmark shingles, ridge cap and black roof vents on a home in Damascus, OR",
+      "caption": "After: new shingles, ridge cap and roof vents.",
+      "stage": "after"
+    },
+    {
+      "src": "/images/projects/roof-replacement-damascus-2026-11/02.webp",
+      "alt": "The old light gray shingle roof with white roof vents along the ridge before the replacement in Damascus, OR",
+      "caption": "Before: the old shingles, from the same spot on the roof.",
+      "stage": "before"
+    },
+    {
+      "src": "/images/projects/roof-replacement-damascus-2026-11/03.webp",
+      "alt": "Another slope of the new dark gray architectural shingle roof in Damascus, OR, with trees behind",
+      "caption": "Another side of the new roof."
+    },
+    {
+      "src": "/images/projects/roof-replacement-damascus-2026-11/04.webp",
+      "alt": "New shingle courses going on over underlayment partway through the roof replacement in Damascus, OR",
+      "caption": "New shingles going on over the underlayment."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What shingles were installed on this Damascus roof?",
+      "answer": "CertainTeed Landmark architectural shingles, with new ridge cap along the ridge."
+    }
+  ],
+  "addedAt": "2026-12-09"
+}

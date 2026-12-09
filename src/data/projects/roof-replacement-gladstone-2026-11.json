@@ -1,0 +1,41 @@
+{
+  "slug": "roof-replacement-gladstone-2026-11",
+  "status": "draft",
+  "service": "roof-replacement",
+  "title": "Roof Replacement in Gladstone, OR",
+  "city": "Gladstone",
+  "state": "OR",
+  "completed": "2026-11",
+  "material": "CertainTeed Landmark",
+  "roofType": "Architectural asphalt shingle",
+  "summary": "In November 2026, French Roofing replaced a worn, mossy shingle roof on a home in Gladstone, OR. The crew tore off the old shingles and installed new CertainTeed Landmark architectural shingles in a dark gray, with new hip and ridge cap and new roof vents.",
+  "scope": [
+    "Tore off the old shingles",
+    "Installed new CertainTeed Landmark architectural shingles",
+    "New hip and ridge cap shingles",
+    "New roof vents"
+  ],
+  "photos": [
+    {
+      "src": "/images/projects/roof-replacement-gladstone-2026-11/01.webp",
+      "alt": "Finished hip roof section with new dark gray CertainTeed Landmark shingles and hip cap on a home in Gladstone, OR",
+      "caption": "The finished roof, with new hip cap."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gladstone-2026-11/02.webp",
+      "alt": "New dark gray architectural shingles meeting at a valley, with new roof vents and pipe flashings, in Gladstone, OR",
+      "caption": "New shingles, vents and pipe flashings."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gladstone-2026-11/03.webp",
+      "alt": "Old shingles with moss along the edges around a brick chimney before the roof replacement in Gladstone, OR",
+      "caption": "Before: moss growing along the old shingles."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gladstone-2026-11/04.webp",
+      "alt": "Old shingles from the tear-off collected on tarps in the yard in Gladstone, OR",
+      "caption": "Tear-off day: the old shingles on tarps."
+    }
+  ],
+  "addedAt": "2026-12-09"
+}
