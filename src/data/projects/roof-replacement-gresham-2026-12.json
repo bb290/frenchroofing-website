@@ -1,0 +1,46 @@
+{
+  "slug": "roof-replacement-gresham-2026-12",
+  "status": "draft",
+  "service": "roof-replacement",
+  "title": "Roof Replacement in Gresham, OR",
+  "city": "Gresham",
+  "state": "OR",
+  "completed": "2026-12",
+  "material": "CertainTeed Landmark",
+  "roofType": "Architectural asphalt shingle",
+  "summary": "In December 2026, French Roofing replaced the roof on a single-story home in Gresham, OR. The roof was dried in with SafeGuard 30 hybrid underlayment, worked around the brick chimney and the vent pipes, and finished with a new CertainTeed Landmark roof system. A crew of two handled the job.",
+  "scope": [
+    "Dried in the roof with SafeGuard 30 hybrid underlayment",
+    "Worked the underlayment and shingles around the brick chimney and vent pipes",
+    "Installed a new CertainTeed Landmark roof system"
+  ],
+  "photos": [
+    {
+      "src": "/images/projects/roof-replacement-gresham-2026-12/01.webp",
+      "alt": "Finished dark gray CertainTeed Landmark shingle roof with hip cap, roof vents and a brick chimney on a single-story home in Gresham, OR",
+      "caption": "The finished roof."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gresham-2026-12/02.webp",
+      "alt": "Long slope of new dark gray architectural shingles with vent pipes and roof vents below the brick chimney in Gresham, OR",
+      "caption": "Another slope of the new roof."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gresham-2026-12/03.webp",
+      "alt": "Two slopes of the new dark gray shingle roof meeting, with a vent pipe in front, on a home in Gresham, OR",
+      "caption": "Where two sections of the new roof meet."
+    },
+    {
+      "src": "/images/projects/roof-replacement-gresham-2026-12/04.webp",
+      "alt": "SafeGuard 30 hybrid underlayment covering the roof with bundles of CertainTeed Landmark shingles staged on top, Gresham, OR",
+      "caption": "Dried in with SafeGuard 30 underlayment, shingles staged and ready."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What roof system was installed on this Gresham home?",
+      "answer": "A CertainTeed Landmark roof system, over SafeGuard 30 hybrid underlayment."
+    }
+  ],
+  "addedAt": "2026-12-16"
+}
